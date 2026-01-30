@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Results - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .results-container {
+            min-height: 100vh;
+            padding: var(--spacing-xl);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .results-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .results-header h1 {
+            color: var(--accent-secondary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .celebration-icon {
+            font-size: 64px;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .support-level {
+            display: inline-block;
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            font-size: 20px;
+            font-weight: 600;
+            margin: var(--spacing-md) 0;
+        }
+
+        .support-low {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .support-moderate {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+
+        .support-high {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+
+        .indicators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin: var(--spacing-xl) 0;
+        }
+
+        .indicator-card {
+            background: var(--bg-primary);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .indicator-icon {
+            font-size: 32px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .indicator-bar {
+            width: 100%;
+            height: 8px;
+            background: #E0E6ED;
+            border-radius: var(--radius-sm);
+            margin: var(--spacing-sm) 0;
+            overflow: hidden;
+        }
+
+        .indicator-fill {
+            height: 100%;
+            border-radius: var(--radius-sm);
+            transition: width 1s ease-out;
+        }
+
+        .indicator-low {
+            background: var(--accent-secondary);
+        }
+
+        .indicator-moderate {
+            background: var(--warning);
+        }
+
+        .indicator-high {
+            background: var(--accent-primary);
+        }
+
+        .recommendation-card {
+            background: linear-gradient(135deg, #4A90E2, #50C878);
+            color: white;
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            margin: var(--spacing-xl) 0;
+        }
+
+        .recommendation-card h3 {
+            color: white;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .recommendation-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendation-list li {
+            padding: var(--spacing-sm) 0;
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-sm);
+        }
+
+        .recommendation-list i {
+            margin-top: 4px;
+        }
+
+        .next-steps {
+            background: #F8F9FA;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            margin-top: var(--spacing-xl);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <i class="fas fa-seedling"></i> BrightBud
+        </a>
+        <button class="navbar-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="navbar-links" id="navbarLinks">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="student-dashboard.html" class="nav-link">Dashboard</a>
+        </div>
+    </nav>
+    <div class="results-container">
+        <div class="results-card">
+            <div class="results-header">
+                <div class="celebration-icon">🎉</div>
+                <h1>Great Job Completing the Assessment!</h1>
+                <p style="color: var(--text-secondary); font-size: 18px;">
+                    Here's what we learned about your learning style
+                </p>
+            </div>
+
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle icon"></i>
+                <div>
+                    <strong>What This Means</strong>
+                    <p style="margin-top: 4px;">
+                        These results help us personalize your learning experience.
+                        They are <strong>not a diagnosis</strong> and are used only to support your learning journey.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Support Level -->
+            <div class="text-center">
+                <h2>Learning Support Recommendation</h2>
+                <div id="supportLevel" class="support-level">
+                    <!-- Filled by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Indicators -->
+            <div class="indicators-grid" id="indicatorsGrid">
+                <!-- Filled by JavaScript -->
+            </div>
+
+            <!-- Recommended Track -->
+            <div class="recommendation-card" id="recommendationCard">
+                <!-- Filled by JavaScript -->
+            </div>
+
+            <!-- What This Means -->
+            <div class="next-steps">
+                <h3>What Happens Next?</h3>
+                <ul class="recommendation-list" style="color: var(--text-primary);">
+                    <li>
+                        <i class="fas fa-check-circle" style="color: var(--accent-secondary);"></i>
+                        <span>We'll create a personalized learning plan just for you</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle" style="color: var(--accent-secondary);"></i>
+                        <span>Lessons will adapt to your learning style automatically</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle" style="color: var(--accent-secondary);"></i>
+                        <span>You'll have access to helpful tools like audio support and visual aids</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle" style="color: var(--accent-secondary);"></i>
+                        <span>Your progress will be shared with your teacher and parents</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="task-actions" style="margin-top: var(--spacing-xl);">
+                <button class="btn btn-primary btn-large" onclick="startLearning()">
+                    Start My Learning Journey <i class="fas fa-rocket"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load and display results
+        window.addEventListener('DOMContentLoaded', async function () {
+            const localResults = JSON.parse(sessionStorage.getItem('screeningResults') || '{}');
+            const user = JSON.parse(sessionStorage.getItem('user'));
+            const token = sessionStorage.getItem('authToken');
+
+            let results = localResults;
+
+            // Fetch from backend if local results missing but user logged in
+            if (!results.riskLevel && user && token) {
+                try {
+                    const response = await fetch(`http://localhost:8080/api/screening/results/${user.id}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (response.ok) {
+                        results = await response.json();
+                        // Adapt backend model to frontend model if necessary
+                        if (results.assessment) {
+                            // if wrapped
+                            results = results.assessment;
+                        }
+                    }
+                } catch (e) { console.error("Fetch failed", e); }
+            }
+
+            if (!results.riskLevel) {
+                // If still no results, redirect
+                window.location.href = 'index.html';
+                return;
+            }
+
+            displayResults(results);
+        });
+
+        function displayResults(results) {
+            // Display support level
+            const supportLevel = document.getElementById('supportLevel');
+            const levelClass = results.riskLevel === 'Low' ? 'support-low' :
+                results.riskLevel === 'Moderate' ? 'support-moderate' : 'support-high';
+            supportLevel.className = `support-level ${levelClass}`;
+            supportLevel.textContent = `${results.riskLevel} Support Recommended`;
+
+            // Display indicators
+            const indicatorsGrid = document.getElementById('indicatorsGrid');
+            const indicators = [
+                { name: 'Phonetic Processing', value: results.indicators.phonetic, icon: 'volume-up' },
+                { name: 'Visual Recognition', value: results.indicators.visual, icon: 'eye' },
+                { name: 'Memory & Sequencing', value: results.indicators.memory, icon: 'brain' },
+                { name: 'Reading Fluency', value: results.indicators.fluency || 0, icon: 'book-open' }
+            ];
+
+            indicatorsGrid.innerHTML = indicators.map(ind => {
+                const percentage = Math.round(ind.value * 100);
+                const level = ind.value < 0.3 ? 'low' : ind.value < 0.6 ? 'moderate' : 'high';
+
+                return `
+                    <div class="indicator-card">
+                        <i class="fas fa-${ind.icon} indicator-icon" style="color: var(--accent-primary);"></i>
+                        <h4>${ind.name}</h4>
+                        <div class="indicator-bar">
+                            <div class="indicator-fill indicator-${level}" style="width: ${percentage}%"></div>
+                        </div>
+                        <p style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">
+                            ${percentage}% support needed
+                        </p>
+                    </div>
+                `;
+            }).join('');
+
+            // Display recommendations
+            const recommendationCard = document.getElementById('recommendationCard');
+            const recommendations = getRecommendations(results);
+
+            recommendationCard.innerHTML = `
+                <h3><i class="fas fa-lightbulb"></i> Your Personalized Learning Track</h3>
+                <h2 style="color: white; margin-bottom: var(--spacing-md);">${results.recommendedTrack}</h2>
+                <p style="margin-bottom: var(--spacing-md); opacity: 0.95;">
+                    ${recommendations.description}
+                </p>
+                <ul class="recommendation-list">
+                    ${recommendations.actions.map(action => `
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span>${action}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+
+        function getRecommendations(results) {
+            const track = results.recommendedTrack;
+
+            if (track.includes('Audio')) {
+                return {
+                    description: 'You learn best when you can hear information. We\'ll focus on audio-based lessons and spoken instructions.',
+                    actions: [
+                        'Lessons will include audio narration',
+                        'Text-to-speech available for all content',
+                        'Reduced emphasis on spelling-heavy tasks',
+                        'Phonetic learning exercises'
+                    ]
+                };
+            } else if (track.includes('Visual')) {
+                return {
+                    description: 'Visual aids and tracing exercises will help you learn more effectively.',
+                    actions: [
+                        'Visual tracing exercises for letter recognition',
+                        'Color-coded text highlighting',
+                        'Increased repetition for reinforcement',
+                        'Image-supported explanations'
+                    ]
+                };
+            } else if (track.includes('Repetition')) {
+                return {
+                    description: 'Repetition and practice will help strengthen your memory and recall.',
+                    actions: [
+                        'Spaced repetition exercises',
+                        'Memory-building activities',
+                        'Chunked information delivery',
+                        'Regular review sessions'
+                    ]
+                };
+            } else {
+                return {
+                    description: 'You\'re doing great! We\'ll provide a balanced learning approach with all available tools.',
+                    actions: [
+                        'Mix of audio, visual, and text-based learning',
+                        'Progressive difficulty levels',
+                        'Regular progress tracking',
+                        'Flexible learning pace'
+                    ]
+                };
+            }
+        }
+
+        function startLearning() {
+            window.location.href = 'student-dashboard.html';
+        }
+    </script>
+</body>
+
+</html>

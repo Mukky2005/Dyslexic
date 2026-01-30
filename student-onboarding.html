@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Onboarding - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .onboarding-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-lg);
+        }
+
+        .onboarding-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            max-width: 600px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .onboarding-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .onboarding-header h1 {
+            color: var(--accent-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .comfort-icons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .comfort-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: var(--spacing-md);
+            border: 2px solid #E0E6ED;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .comfort-option:hover {
+            border-color: var(--accent-primary);
+            background: #F0F7FF;
+        }
+
+        .comfort-option.selected {
+            border-color: var(--accent-primary);
+            background: #E3F2FD;
+        }
+
+        .comfort-option i {
+            font-size: 32px;
+            margin-bottom: var(--spacing-sm);
+            color: var(--accent-primary);
+        }
+
+        .comfort-option span {
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .age-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: var(--spacing-sm);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .age-option {
+            padding: var(--spacing-md);
+            border: 2px solid #E0E6ED;
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .age-option:hover {
+            border-color: var(--accent-primary);
+            background: #F0F7FF;
+        }
+
+        .age-option.selected {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: var(--spacing-md);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .language-option {
+            flex: 1;
+            padding: var(--spacing-md);
+            border: 2px solid #E0E6ED;
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .language-option:hover {
+            border-color: var(--accent-primary);
+            background: #F0F7FF;
+        }
+
+        .language-option.selected {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .optional-note {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-style: italic;
+            margin-top: var(--spacing-xs);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <i class="fas fa-seedling"></i> BrightBud
+        </a>
+        <button class="navbar-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="navbar-links" id="navbarLinks">
+            <a href="index.html" class="nav-link">Home</a>
+            <span class="user-profile">
+                <i class="fas fa-user-circle"></i> Setup Profile
+            </span>
+        </div>
+    </nav>
+
+    <div class="onboarding-container">
+        <div class="onboarding-card">
+            <div class="onboarding-header">
+                <h1>Welcome! Let's Get to Know You</h1>
+                <p style="color: var(--text-secondary);">
+                    Tell us a bit about yourself so we can personalize your learning experience
+                </p>
+            </div>
+
+            <form id="onboardingForm">
+                <!-- Name -->
+                <div class="form-group">
+                    <label for="studentName">
+                        What should we call you?
+                        <span class="optional-note">(Optional)</span>
+                    </label>
+                    <input type="text" id="studentName" placeholder="Your name or nickname" autocomplete="given-name">
+                </div>
+
+                <!-- Age Range -->
+                <div class="form-group">
+                    <label>
+                        How old are you?
+                        <span class="optional-note">(Optional)</span>
+                    </label>
+                    <div class="age-selector">
+                        <div class="age-option" data-age="7-9" onclick="selectAge('7-9')">7-9</div>
+                        <div class="age-option" data-age="10-12" onclick="selectAge('10-12')">10-12</div>
+                        <div class="age-option" data-age="13-16" onclick="selectAge('13-16')">13-16</div>
+                    </div>
+                </div>
+
+                <!-- Language Preference -->
+                <div class="form-group">
+                    <label>
+                        Which language do you prefer?
+                    </label>
+                    <div class="language-selector">
+                        <div class="language-option selected" data-lang="en" onclick="selectLanguage('en')">
+                            English
+                        </div>
+                        <div class="language-option" data-lang="ta" onclick="selectLanguage('ta')">
+                            தமிழ் (Tamil)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Comfort -->
+                <div class="form-group">
+                    <label>
+                        What helps you learn best?
+                        <span class="optional-note">(Select all that apply)</span>
+                    </label>
+                    <div class="comfort-icons">
+                        <div class="comfort-option" data-comfort="reading" onclick="toggleComfort('reading')">
+                            <i class="fas fa-book-open"></i>
+                            <span>Reading</span>
+                        </div>
+                        <div class="comfort-option" data-comfort="writing" onclick="toggleComfort('writing')">
+                            <i class="fas fa-pencil-alt"></i>
+                            <span>Writing</span>
+                        </div>
+                        <div class="comfort-option" data-comfort="listening" onclick="toggleComfort('listening')">
+                            <i class="fas fa-headphones"></i>
+                            <span>Listening</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-lightbulb icon"></i>
+                    <div>
+                        <strong>Your Privacy Matters</strong>
+                        <p style="margin-top: 4px;">All information is optional and used only to personalize your
+                            learning experience.</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large" style="margin-top: var(--spacing-lg);">
+                    Continue to Assessment
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('navbarLinks').classList.toggle('active');
+        }
+
+        let selectedAge = null;
+        let selectedLanguage = 'en';
+        let comfortModes = [];
+
+        // Age Selection
+        function selectAge(age) {
+            document.querySelectorAll('.age-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.querySelector(`[data-age="${age}"]`).classList.add('selected');
+            selectedAge = age;
+        }
+
+        // Language Selection
+        function selectLanguage(lang) {
+            document.querySelectorAll('.language-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.querySelector(`[data-lang="${lang}"]`).classList.add('selected');
+            selectedLanguage = lang;
+        }
+
+        // Comfort Mode Toggle
+        function toggleComfort(mode) {
+            const element = document.querySelector(`[data-comfort="${mode}"]`);
+            element.classList.toggle('selected');
+
+            if (comfortModes.includes(mode)) {
+                comfortModes = comfortModes.filter(m => m !== mode);
+            } else {
+                comfortModes.push(mode);
+            }
+        }
+
+        // Form Submission
+        document.getElementById('onboardingForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById('studentName').value || 'Student';
+            const email = `student_${Date.now()}@BrightBudlearn.com`; // Auto-generate dummy email
+            const password = 'Password@123'; // Default password for guest students
+
+            const studentData = {
+                name: name,
+                ageRange: selectedAge,
+                language: selectedLanguage,
+                comfortModes: comfortModes,
+                timestamp: new Date().toISOString()
+            };
+
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Profile...';
+
+            try {
+                // Register with backend
+                const response = await fetch('http://localhost:8080/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        password: password,
+                        role: 'STUDENT'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Registration failed');
+                }
+
+                const data = await response.json();
+
+                // Store auth data
+                sessionStorage.setItem('authToken', data.token);
+                sessionStorage.setItem('user', JSON.stringify(data.user)); // Contains ID
+                sessionStorage.setItem('studentProfile', JSON.stringify(studentData));
+
+                // Redirect to screening
+                window.location.href = 'screening.html';
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Something went wrong. Please try again. (Ensure backend is running)');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        // Check if user has consent
+        if (sessionStorage.getItem('consentGiven') !== 'true') {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>

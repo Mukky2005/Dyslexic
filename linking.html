@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Your Account - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .linking-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-lg);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .linking-card {
+            background: white;
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            max-width: 500px;
+            width: 100%;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            text-transform: uppercase;
+        }
+
+        .badge-student {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-parent {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .badge-teacher {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <i class="fas fa-seedling"></i> BrightBud
+        </a>
+        <button class="navbar-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="navbar-links" id="navbarLinks">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="google-signin.html" class="btn btn-outline">Sign In</a>
+        </div>
+    </nav>
+    <div class="linking-container">
+        <div class="linking-card">
+            <div id="roleHeader"></div>
+            <h1 id="linkingTitle">Finish Setting Up</h1>
+            <p id="linkingDesc" style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
+                We just need a few more details to connect your account.
+            </p>
+
+            <form id="linkingForm">
+                <div id="formFields">
+                    <!-- Dynamic fields based on role -->
+                </div>
+
+                <div class="alert alert-info" style="margin-top: var(--spacing-lg);">
+                    <i class="fas fa-shield-alt icon"></i>
+                    <div>
+                        <strong>Secure Connection</strong>
+                        <p style="margin-top: 4px; font-size: 14px;">This links your learning data to your supervisor or
+                            ward.</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large"
+                    style="width: 100%; margin-top: var(--spacing-lg);">
+                    Complete Setup <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('navbarLinks').classList.toggle('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const role = localStorage.getItem('pendingRole') || 'student';
+            const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+
+            const header = document.getElementById('roleHeader');
+            const fields = document.getElementById('formFields');
+            const title = document.getElementById('linkingTitle');
+            const desc = document.getElementById('linkingDesc');
+
+            header.innerHTML = `<span class="role-badge badge-${role}">${role}</span>`;
+
+            if (role === 'student') {
+                title.textContent = "Connect to your Parent";
+                desc.textContent = "Enter your parent's details so they can see your progress and support your learning.";
+                fields.innerHTML = `
+                    <div class="form-group">
+                        <label>Parent's Full Name</label>
+                        <input type="text" id="parentName" placeholder="Dr. John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Parent's Email Address</label>
+                        <input type="email" id="parentEmail" placeholder="parent@example.com" required>
+                    </div>
+                `;
+            } else if (role === 'parent') {
+                title.textContent = "Link your Child's Account";
+                desc.textContent = "Enter your child's (ward's) email address to monitor their screening results and progress.";
+                fields.innerHTML = `
+                    <div class="form-group">
+                        <label>Student's (Ward's) Email</label>
+                        <input type="email" id="wardEmail" placeholder="student@BrightBudlearn.com" required>
+                    </div>
+                `;
+            } else {
+                // Teacher or default
+                title.textContent = "Welcome, Educator";
+                desc.textContent = "Confirm your details to access the teacher dashboard.";
+                fields.innerHTML = `
+                    <div class="form-group">
+                        <label>School/Organization Name</label>
+                        <input type="text" id="orgName" placeholder="Primary School Academy" required>
+                    </div>
+                `;
+            }
+        });
+
+        document.getElementById('linkingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const role = localStorage.getItem('pendingRole');
+            const token = sessionStorage.getItem('authToken');
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Linking...';
+
+            const payload = {
+                role: role.toUpperCase()
+            };
+
+            if (role === 'student') {
+                payload.linkEmail = document.getElementById('parentEmail').value;
+                payload.linkName = document.getElementById('parentName').value;
+            } else if (role === 'parent') {
+                payload.linkEmail = document.getElementById('wardEmail').value;
+            } else if (role === 'teacher') {
+                payload.organization = document.getElementById('orgName').value;
+            }
+
+            try {
+                // Call backend linking API
+                const response = await fetch('http://localhost:8080/api/users/setup-profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    // Success - redirect to appropriate dashboard
+                    if (role === 'student') window.location.href = 'student-onboarding.html';
+                    else if (role === 'parent') window.location.href = 'parent-dashboard.html';
+                    else window.location.href = 'teacher-dashboard.html';
+                } else {
+                    throw new Error('Setup failed');
+                }
+            } catch (err) {
+                alert("Setup encountered an issue. Please try again. Ensure backend is running.");
+                btn.disabled = false;
+                btn.innerHTML = 'Complete Setup <i class="fas fa-arrow-right"></i>';
+            }
+        });
+    </script>
+</body>
+
+</html>

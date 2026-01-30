@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Assessment - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .screening-container {
+            min-height: 100vh;
+            padding: var(--spacing-lg);
+        }
+
+        .screening-header {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .progress-container {
+            margin-top: var(--spacing-md);
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-xs);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .task-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-md);
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .task-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .task-instruction {
+            background: #F0F7FF;
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        .letter-pair {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-xl);
+            margin: var(--spacing-xl) 0;
+        }
+
+        .letter-display {
+            font-size: 96px;
+            font-weight: bold;
+            color: var(--text-primary);
+            padding: var(--spacing-lg);
+            background: #F8F9FA;
+            border-radius: var(--radius-md);
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .answer-buttons {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: center;
+            margin: var(--spacing-xl) 0;
+        }
+
+        .answer-btn {
+            min-width: 150px;
+        }
+
+        .word-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .word-option {
+            padding: var(--spacing-lg);
+            border: 2px solid #E0E6ED;
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .word-option:hover {
+            border-color: var(--accent-primary);
+            background: #F0F7FF;
+        }
+
+        .word-option.selected {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .reading-passage {
+            background: #F8F9FA;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            font-size: 20px;
+            line-height: 2;
+            margin: var(--spacing-lg) 0;
+        }
+
+        .reading-word {
+            padding: 2px 4px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .reading-word.highlight {
+            background: #FFF9C4;
+            font-weight: 600;
+        }
+
+        .audio-player {
+            text-align: center;
+            margin: var(--spacing-lg) 0;
+        }
+
+        .play-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+        }
+
+        .play-button:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .play-button:active {
+            transform: scale(0.95);
+        }
+
+        .dictation-input {
+            font-size: 24px;
+            text-align: center;
+            padding: var(--spacing-lg);
+        }
+
+        .sequence-display {
+            font-size: 48px;
+            text-align: center;
+            padding: var(--spacing-xl);
+            background: #F8F9FA;
+            border-radius: var(--radius-md);
+            margin: var(--spacing-lg) 0;
+            letter-spacing: 0.2em;
+            font-weight: 600;
+        }
+
+        .sequence-input {
+            font-size: 32px;
+            text-align: center;
+            letter-spacing: 0.2em;
+            padding: var(--spacing-lg);
+        }
+
+        .task-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: center;
+            margin-top: var(--spacing-xl);
+        }
+
+        .support-tools {
+            display: flex;
+            gap: var(--spacing-sm);
+            justify-content: center;
+            margin-top: var(--spacing-lg);
+            padding-top: var(--spacing-lg);
+            border-top: 2px solid var(--bg-primary);
+        }
+
+        .support-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: white;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .support-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .encouragement {
+            text-align: center;
+            color: var(--accent-secondary);
+            font-weight: 500;
+            margin-top: var(--spacing-md);
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <i class="fas fa-seedling"></i> BrightBud
+        </a>
+        <button class="navbar-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="navbar-links" id="navbarLinks">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="student-dashboard.html" class="nav-link">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="screening-container">
+        <div class="container container-narrow">
+            <!-- Header with Progress -->
+            <div class="screening-header">
+                <h1 class="text-center">Learning Assessment</h1>
+                <p class="text-center" style="color: var(--text-secondary);">
+                    Take your time and do your best. There are no wrong answers!
+                </p>
+
+                <div class="progress-container">
+                    <div class="progress-text">
+                        <span id="sectionName">Section A: Letter Recognition</span>
+                        <span id="taskCounter">Task 1 of 5</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Display Area -->
+            <div id="taskContainer" class="task-card">
+                <!-- Tasks will be dynamically loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="screening.js"></script>
+    <script>
+        function toggleMenu() {
+            document.getElementById('navbarLinks').classList.toggle('active');
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: akura-postgres
+    environment:
+      POSTGRES_DB: akura_learn
+      POSTGRES_USER: akura_admin
+      POSTGRES_PASSWORD: akura_secure_pass_2024
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - akura-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: akura-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - akura-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  akura-network:
+    driver: bridge

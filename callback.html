@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Logging you in...</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #f0f2f5;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loader"></div>
+    <p>Completing your login, please wait...</p>
+
+    <script>
+        // Extract token and user info from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+
+        if (token) {
+            // Store token
+            sessionStorage.setItem('authToken', token);
+
+            // Decode basic user info from JWT (ignoring library for simplicity in this script)
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+
+                const decoded = JSON.parse(jsonPayload);
+
+                // Store user info
+                const user = {
+                    id: decoded.userId,
+                    email: decoded.sub,
+                    role: decoded.role
+                };
+                sessionStorage.setItem('user', JSON.stringify(user));
+                sessionStorage.setItem('userRole', user.role.toLowerCase());
+                sessionStorage.setItem('consentGiven', 'true');
+
+                // Check if we have a pending role selection (new user/onboarding flow)
+                const pendingRole = localStorage.getItem('pendingRole');
+
+                if (pendingRole) {
+                    // Start/Continue setup process
+                    window.location.href = 'linking.html';
+                } else if (user.role) {
+                    // Returning user - go to dashboard
+                    // Map role to dashboard file
+                    const roleMap = {
+                        'STUDENT': 'student-dashboard.html',
+                        'PARENT': 'parent-dashboard.html',
+                        'TEACHER': 'teacher-dashboard.html'
+                    };
+
+                    const dashboard = roleMap[user.role.toUpperCase()] || 'student-dashboard.html';
+                    window.location.href = dashboard;
+                } else {
+                    // Fallback
+                    window.location.href = 'linking.html';
+                }
+            } catch (e) {
+                console.error("Failed to parse token", e);
+                window.location.href = 'index.html?error=auth_failed';
+            }
+        } else {
+            window.location.href = 'index.html?error=no_token';
+        }
+    </script>
+</body>
+
+</html>

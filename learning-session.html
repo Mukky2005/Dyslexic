@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Session - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .session-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .session-header {
+            background: white;
+            padding: var(--spacing-md);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .session-progress {
+            flex: 1;
+            margin: 0 var(--spacing-lg);
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-xl);
+            background: var(--bg-primary);
+        }
+
+        .lesson-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            max-width: 800px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .lesson-content {
+            margin: var(--spacing-xl) 0;
+        }
+
+        .text-display {
+            font-size: 24px;
+            line-height: 2;
+            padding: var(--spacing-lg);
+            background: #F8F9FA;
+            border-radius: var(--radius-md);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .word-highlight {
+            background: #FFF9C4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .visual-aid {
+            text-align: center;
+            margin: var(--spacing-lg) 0;
+        }
+
+        .visual-aid img {
+            max-width: 100%;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+        }
+
+        .support-tools {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: var(--spacing-md);
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-md);
+            z-index: 100;
+        }
+
+        .tool-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: white;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tool-btn:hover,
+        .tool-btn.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .tool-btn i {
+            font-size: 24px;
+        }
+
+        .tool-btn span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .feedback-message {
+            background: linear-gradient(135deg, #50C878, #3DA864);
+            color: white;
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-top: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .exercise-input {
+            font-size: 20px;
+            padding: var(--spacing-md);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .exit-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .exit-btn:hover {
+            color: var(--accent-primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="session-container">
+        <!-- Header -->
+        <div class="session-header">
+            <button class="exit-btn" onclick="exitSession()">
+                <i class="fas fa-arrow-left"></i>
+                <span>Exit</span>
+            </button>
+
+            <div class="session-progress">
+                <div class="progress-text">
+                    <span id="lessonTitle">Phonetic Reading Practice</span>
+                    <span id="progressText">Step 1 of 5</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill" style="width: 20%"></div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline" onclick="pauseSession()">
+                <i class="fas fa-pause"></i>
+                Pause
+            </button>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <div class="lesson-card">
+                <div id="lessonContent">
+                    <!-- Dynamic content loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Support Tools -->
+        <div class="support-tools">
+            <button class="tool-btn" id="audioBtn" onclick="toggleAudio()">
+                <i class="fas fa-volume-up"></i>
+                <span>Listen</span>
+            </button>
+            <button class="tool-btn" id="visualBtn" onclick="toggleVisual()">
+                <i class="fas fa-image"></i>
+                <span>Visual</span>
+            </button>
+            <button class="tool-btn" id="repeatBtn" onclick="repeatContent()">
+                <i class="fas fa-redo"></i>
+                <span>Repeat</span>
+            </button>
+            <button class="tool-btn" id="hintBtn" onclick="showHint()">
+                <i class="fas fa-lightbulb"></i>
+                <span>Hint</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Sample lesson data
+        const lessonsEn = [
+            {
+                type: 'reading',
+                title: 'Phonetic Reading Practice',
+                content: 'The cat sat on the mat. The cat was happy.',
+                instruction: 'Read this sentence out loud. Take your time!',
+                hint: 'Try reading one word at a time.',
+                visual: null
+            },
+            {
+                type: 'spelling',
+                title: 'Spelling Practice',
+                content: 'friend',
+                instruction: 'Listen to the word and spell it correctly.',
+                hint: 'Think about the sounds you hear.',
+                visual: null
+            },
+            {
+                type: 'comprehension',
+                title: 'Understanding',
+                content: 'The dog ran to the park. It played with a ball.',
+                instruction: 'What did the dog do?',
+                options: ['Ran to the park', 'Went home', 'Ate food', 'Slept'],
+                correct: 'Ran to the park',
+                hint: 'Look at the first sentence.',
+                visual: null
+            }
+        ];
+
+        const lessonsTa = [
+            {
+                type: 'reading',
+                title: 'ஒலியியல் வாசிப்பு பயிற்சி (Phonetic Reading)',
+                content: 'அக்கா கடைக்கு சென்றார். அவர் இனிப்பு வாங்கினார்.',
+                instruction: 'இந்த வாக்கியத்தை சத்தமாக வாசிக்கவும்.',
+                hint: 'ஒரு நேரத்தில் ஒரு வார்த்தையை வாசிக்க முயற்சிக்கவும்.',
+                visual: null
+            },
+            {
+                type: 'spelling',
+                title: 'எழுத்து பயிற்சி (Spelling)',
+                content: 'வணக்கம்',
+                instruction: 'வார்த்தையைக் கேட்டு சரியாக எழுதவும்.',
+                hint: 'கேட்கும் ஒலிகளைக் கவனியுங்கள்.',
+                visual: null
+            },
+            {
+                type: 'comprehension',
+                title: 'புரிதல் (Understanding)',
+                content: 'புலி காட்டில் வாழும். அது வேகமாக ஓடும்.',
+                instruction: 'புலி எங்கு வாழும்?',
+                options: ['காட்டில்', 'வீட்டில்', 'நகரத்தில்', 'கடலில்'],
+                correct: 'காட்டில்',
+                hint: 'முதல் வாக்கியத்தைப் பாருங்கள்.',
+                visual: null
+            }
+        ];
+
+        // State
+        let lessons = lessonsEn;
+        let sessionId = null;
+
+        let currentStep = 0;
+        let audioEnabled = false;
+        let visualEnabled = false;
+
+        // Initialize session
+        window.addEventListener('DOMContentLoaded', async function () {
+            const profile = JSON.parse(sessionStorage.getItem('studentProfile') || '{}');
+            if (profile.language === 'ta') {
+                lessons = lessonsTa;
+                document.documentElement.lang = 'ta';
+            } else {
+                lessons = lessonsEn;
+            }
+
+            // Start Session via API
+            const user = JSON.parse(sessionStorage.getItem('user'));
+            const token = sessionStorage.getItem('authToken');
+
+            if (user && user.id) {
+                try {
+                    const response = await fetch('http://localhost:8080/api/learning/session/start', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            studentId: user.id,
+                            moduleName: 'Adaptive Learning Session'
+                        })
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        sessionId = data.id;
+                    }
+                } catch (e) { console.error("Session start failed", e); }
+            }
+
+            loadLesson();
+        });
+
+        function loadLesson() {
+            const lesson = lessons[currentStep];
+            const container = document.getElementById('lessonContent');
+
+            document.getElementById('lessonTitle').textContent = lesson.title;
+            document.getElementById('progressText').textContent = `Step ${currentStep + 1} of ${lessons.length}`;
+            document.getElementById('progressFill').style.width = `${((currentStep + 1) / lessons.length) * 100}%`;
+
+            let html = `
+                <h2>${lesson.title}</h2>
+                <div class="task-instruction">
+                    <p><strong>${lesson.instruction}</strong></p>
+                </div>
+            `;
+
+            if (lesson.type === 'reading') {
+                html += `
+                    <div class="text-display" id="readingText">
+                        ${lesson.content}
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn btn-primary btn-large" onclick="completeStep()">
+                            I've Read It <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+                `;
+            } else if (lesson.type === 'spelling') {
+                html += `
+                    <div class="audio-player" style="text-align: center; margin: var(--spacing-lg) 0;">
+                        <button class="play-button" onclick="playWord()" style="width: 80px; height: 80px; border-radius: 50%; background: var(--accent-primary); color: white; border: none; font-size: 32px; cursor: pointer;">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <p style="margin-top: var(--spacing-md); color: var(--text-secondary);">
+                            Click to hear the word
+                        </p>
+                    </div>
+                    <input type="text" class="exercise-input" id="spellingInput" placeholder="Type the word here" autocomplete="off">
+                    <div class="task-actions">
+                        <button class="btn btn-primary btn-large" onclick="checkSpelling()">
+                            Check Answer <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                `;
+            } else if (lesson.type === 'comprehension') {
+                html += `
+                    <div class="text-display">
+                        ${lesson.content}
+                    </div>
+                    <div class="word-options">
+                        ${lesson.options.map(option => `
+                            <div class="word-option" onclick="selectOption('${option}')">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn btn-primary btn-large" id="submitBtn" onclick="checkAnswer()" disabled>
+                            Submit Answer <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+
+            // Auto-play audio if enabled
+            if (audioEnabled) {
+                setTimeout(readAloud, 500);
+            }
+        }
+
+        let selectedOption = null;
+
+        function selectOption(option) {
+            document.querySelectorAll('.word-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            selectedOption = option;
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        function checkAnswer() {
+            const lesson = lessons[currentStep];
+            const isCorrect = selectedOption === lesson.correct;
+
+            showFeedback(isCorrect ? 'Great job! That\'s correct!' : 'Let\'s try again together.');
+
+            if (isCorrect) {
+                setTimeout(completeStep, 2000);
+            }
+        }
+
+        function playWord() {
+            const lesson = lessons[currentStep];
+            const utterance = new SpeechSynthesisUtterance(lesson.content);
+            utterance.rate = 0.8;
+            speechSynthesis.speak(utterance);
+        }
+
+        function checkSpelling() {
+            const input = document.getElementById('spellingInput').value.toLowerCase();
+            const lesson = lessons[currentStep];
+            const isCorrect = input === lesson.content.toLowerCase();
+
+            showFeedback(isCorrect ? 'Excellent spelling!' : 'Good try! Let\'s practice this word again.');
+
+            if (isCorrect) {
+                setTimeout(completeStep, 2000);
+            }
+        }
+
+        function completeStep() {
+            currentStep++;
+
+            if (currentStep >= lessons.length) {
+                finishSession();
+            } else {
+                loadLesson();
+            }
+        }
+
+        async function finishSession() {
+            // End Session API
+            const user = JSON.parse(sessionStorage.getItem('user'));
+            const token = sessionStorage.getItem('authToken');
+
+            if (sessionId && user && token) {
+                try {
+                    await fetch('http://localhost:8080/api/learning/session/end', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            sessionId: sessionId,
+                            status: 'COMPLETED',
+                            score: 100,
+                            durationMinutes: 15
+                        })
+                    });
+                } catch (e) { console.error("Session end failed", e); }
+            }
+
+            alert('Congratulations! You completed the lesson!');
+            window.location.href = 'student-dashboard.html';
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('audioBtn').classList.toggle('active');
+
+            if (audioEnabled) {
+                readAloud();
+            } else {
+                speechSynthesis.cancel();
+            }
+        }
+
+        function readAloud() {
+            const lesson = lessons[currentStep];
+            const utterance = new SpeechSynthesisUtterance(lesson.content);
+            utterance.rate = 0.9;
+            speechSynthesis.speak(utterance);
+        }
+
+        function toggleVisual() {
+            visualEnabled = !visualEnabled;
+            document.getElementById('visualBtn').classList.toggle('active');
+
+            if (visualEnabled) {
+                alert('Visual aids would be displayed here (images, diagrams, etc.)');
+            }
+        }
+
+        function repeatContent() {
+            loadLesson();
+        }
+
+        function showHint() {
+            const lesson = lessons[currentStep];
+            showFeedback(lesson.hint, 'info');
+        }
+
+        function showFeedback(message, type = 'success') {
+            const container = document.getElementById('lessonContent');
+            const feedbackClass = type === 'success' ? 'feedback-message' : 'alert alert-info';
+
+            const feedback = document.createElement('div');
+            feedback.className = feedbackClass;
+            feedback.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'lightbulb'}" style="font-size: 24px;"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(feedback);
+
+            setTimeout(() => {
+                feedback.remove();
+            }, 3000);
+        }
+
+        function pauseSession() {
+            if (confirm('Do you want to pause this lesson? Your progress will be saved.')) {
+                window.location.href = 'student-dashboard.html';
+            }
+        }
+
+        function exitSession() {
+            if (confirm('Are you sure you want to exit? Your progress will be saved.')) {
+                window.location.href = 'student-dashboard.html';
+            }
+        }
+    </script>
+</body>
+
+</html>

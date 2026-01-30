@@ -1,0 +1,1165 @@
+# Product Requirements Document (PRD)
+
+## 1. Product Overview
+
+### Product Name (Working Title)
+
+**BrightBud** – AI-Powered Dyslexia & Learning Disability Support System
+
+### Problem Statement
+
+Many students with dyslexia and learning disabilities are identified late, leading to poor academic confidence, ineffective teaching methods, and lack of coordination between parents and teachers. Existing tools focus mainly on reading assistance and are largely English-centric, offering limited early screening, personalization, and collaboration.
+
+### Solution
+
+BrightBud is an AI-powered, multilingual educational assistant that:
+
+* Screens for dyslexia and learning difficulties at an early stage
+* Provides adaptive, personalized learning experiences
+* Supports regional languages (Sinhala as a core differentiator)
+* Enables structured collaboration between students, parents, and teachers
+
+> **Disclaimer:** The system provides *educational screening and support* and is **not a medical diagnostic tool**.
+
+---
+
+## 2. Goals & Objectives
+
+### Primary Goals
+
+* Enable early identification of dyslexia indicators
+* Improve learning outcomes through adaptive AI-based teaching
+* Reduce stigma by providing data-backed insights
+* Support underrepresented languages and regions
+
+### Success Metrics
+
+* Reduction in reading/spelling errors over time
+* Improvement in task completion rate
+* Increased student engagement time
+* Teacher/parent satisfaction feedback
+
+---
+
+## 3. Target Users & Personas
+
+### 1. Students (Age 7–16)
+
+* Struggle with reading, writing, or comprehension
+* Require personalized learning pace and format
+
+### 2. Teachers
+
+* Need insights into student learning patterns
+* Want actionable teaching recommendations
+
+### 3. Parents/Guardians
+
+* Want visibility into child’s learning progress
+* Need guidance on home support strategies
+
+---
+
+## 4. Key Features & Functional Requirements
+
+### 4.1 AI-Based Early Dyslexia Screening
+
+**Description:**
+AI analyzes reading, writing, and speech inputs to identify dyslexia-related patterns.
+
+**Inputs:**
+
+* Typed text
+* Read-aloud voice input
+
+**AI Analysis:**
+
+* Phonetic substitution errors
+* Letter reversals
+* Word skipping
+* Reading speed inconsistencies
+
+**Outputs:**
+
+* Dyslexia risk score (Low / Medium / High)
+* Confidence percentage
+* Identified difficulty indicators
+
+---
+
+### 4.2 Dyslexia-Aware Multilingual Text Correction
+
+**Description:**
+Provides intelligent correction and simplification of text with dyslexia-aware logic.
+
+**Core AI Model:**
+
+* Hugging Face: `hasinduOnline/BrightBud_ai_sinhala_dyslexic_word_corrector`
+
+**Capabilities:**
+
+* Sinhala dyslexic spelling correction
+* Phonetic-aware suggestions
+* Error highlighting by category
+
+**Uniqueness:**
+
+* Focuses on *how dyslexic users make mistakes*, not just grammar
+
+---
+
+### 4.3 Adaptive Learning Engine
+
+**Description:**
+Dynamically adjusts teaching methods based on learner behavior.
+
+**Adaptation Factors:**
+
+* Error frequency
+* Task completion time
+* Engagement level
+
+**Learning Modes:**
+
+* Audio-first
+* Visual-first
+* Text-simplified
+* Repetition-based
+
+---
+
+### 4.4 Personalized Content Generator
+
+**Description:**
+AI transforms learning content into accessible formats.
+
+**Features:**
+
+* Text → Simplified text
+* Text → Audio narration
+* Text → Image-supported explanation
+
+**AI Used:**
+
+* LLM for simplification ollam model which will be well suited for this project
+* TTS engine for narration 
+
+---
+
+### 4.5 Progress Tracking & Analytics Dashboard
+
+**Student Metrics:**
+
+* Reading speed
+* Error rate per session
+* Improvement trends
+
+**Teacher/Parent View:**
+
+* Weekly AI-generated summaries
+* Strengths & improvement areas
+
+---
+
+### 4.6 Teacher–Parent Collaboration Module
+
+**Features:**
+
+* Role-based access (Student / Teacher / Parent)
+* AI-generated progress reports
+* Comments & feedback loop
+* Downloadable reports (PDF)
+
+---
+
+## 5. Non-Functional Requirements
+
+### Performance
+
+* AI response time < 2 seconds (avg)
+* System uptime ≥ 99%
+
+### Security
+must is google outhentication the ask there personal data to classify the user 
+* JWT-based authentication
+* Role-based authorization
+* Encrypted data storage
+
+### Accessibility
+
+* Dyslexia-friendly fonts
+* High-contrast UI
+* Audio navigation support
+
+---
+
+## 6. Technical Architecture
+
+### Backend
+
+* Spring Boot (REST APIs)
+* Spring Security (JWT + RBAC)
+* PostgreSQL (User & Progress Data)
+users mistakes should be tracked to make the improvement bit by bit 
+* Redis (Session & caching)
+import all the needed dependencies from the docker 
+
+### AI Layer
+
+* Python microservice
+* Hugging Face model integration
+* Speech-to-text & TTS services use any super model in ollama for TTS under 10 gb of space 
+
+### Frontend (Hackathon-ready)
+### Web site 
+* Web or Mobile-friendly UI
+* Accessible design principles
+
+---
+
+## 7. Unique Differentiators
+
+* Dyslexia-aware AI (not grammar-only)
+* Sinhala & regional language focus
+* Early screening + adaptive learning in one platform
+* AI-generated Individual Education Plans (IEP)
+* Offline-first design (future scope)
+
+---
+
+## 8. Risks & Mitigations
+
+| Risk                        | Mitigation                |
+| --------------------------- | ------------------------- |
+| Misuse as medical diagnosis | Clear disclaimers         |
+| AI bias                     | Multilingual data sources |
+| Overcomplexity              | Modular feature rollout   |
+
+---
+
+## 9. Future Enhancements
+
+* Emotion & frustration detection
+* Handwriting analysis
+* School LMS integration
+* Government & NGO partnerships
+
+---
+
+## 10. Hackathon Demo Scope (MVP)
+
+* Dyslexia screening demo
+* Sinhala dyslexic correction
+* Adaptive lesson flow
+* Analytics dashboard
+* Teacher-parent report
+
+---
+
+## 11. One-Line Value Proposition
+
+> *“An AI-powered, multilingual learning assistant that adapts education to the learner — not the other way around.”*
+
+
+### Learning path 
+1️⃣ Input Signals (What the system observes)
+Learning Data Inputs
+Signal	Source
+Reading speed	Read-aloud tasks
+Error type frequency	Typing / correction engine
+Error consistency	Repeated patterns
+Time per task	Learning activity
+Engagement	Drop-offs, retries
+Language used	Sinhala / English / Mixed
+2️⃣ Rule Set 1: Dyslexia Risk–Based Routing
+Rule 1.1 – Risk Classification
+IF dyslexia_risk_score >= 0.75
+→ Route to Dyslexia-Support Track
+
+IF dyslexia_risk_score between 0.40–0.74
+→ Route to Assisted Learning Track
+
+IF dyslexia_risk_score < 0.40
+→ Route to Standard Learning Track
+
+
+📌 Why judges like this: transparent thresholds
+
+3️⃣ Rule Set 2: Error-Type Dominance Rules (VERY IMPORTANT)
+Rule 2.1 – Phonetic Errors
+IF phonetic_errors > 35%
+→ Enable audio-first lessons
+→ Reduce spelling-heavy tasks
+
+Rule 2.2 – Letter Reversal Errors
+IF letter_reversal_errors > 25%
+→ Enable visual tracing
+→ Increase repetition frequency
+
+Rule 2.3 – Word Skipping
+IF skipped_words > 20%
+→ Slow reading pace
+→ Chunk text into smaller blocks
+
+4️⃣ Rule Set 3: Learning Pace Adjustment
+Rule 3.1 – Task Completion Time
+IF avg_completion_time > expected_time × 1.5
+→ Reduce difficulty level
+→ Increase hint availability
+
+Rule 3.2 – Rapid Completion with Errors
+IF fast_completion AND high_error_rate
+→ Enforce pacing controls
+→ Introduce focus prompts
+
+5️⃣ Rule Set 4: Engagement-Based Adaptation
+Rule 4.1 – Drop-Off Detection
+IF session_exit_before_50% occurs ≥ 3 times/week
+→ Switch learning mode
+→ Introduce interactive content
+
+Rule 4.2 – Retry Frustration
+IF same task retried ≥ 4 times
+→ Simplify task
+→ Provide guided example
+
+6️⃣ Rule Set 5: Language & Cultural Adaptation (YOUR UNIQUE EDGE)
+Rule 5.1 – Language Preference
+IF user_language = Sinhala
+→ Use Sinhala dyslexic corrector
+→ Prioritize regional examples
+
+Rule 5.2 – Code-Mixed Language
+IF mixed_language_detected
+→ Allow bilingual output
+→ Avoid forced translation
+
+
+🔥 This is rare in existing platforms
+
+7️⃣ Rule Set 6: Sensory Preference Detection
+Rule 6.1 – Learning Mode Scoring
+
+Track success per mode:
+
+Text
+
+Audio
+
+Visual
+
+IF audio_success_rate > text_success_rate
+→ Promote audio-first lessons
+
+8️⃣ Rule Set 7: Mastery & Progression Rules
+Rule 7.1 – Skill Mastery Threshold
+IF accuracy ≥ 80% for 5 consecutive sessions
+→ Unlock next difficulty level
+
+Rule 7.2 – Regression Detection
+IF performance drops ≥ 20% for 3 sessions
+→ Roll back difficulty
+→ Notify teacher
+
+9️⃣ Rule Set 8: Teacher & Parent Override Rules
+Rule 8.1 – Manual Adjustment
+Teacher override > AI suggestion
+
+Rule 8.2 – Parental Support Trigger
+IF no progress for 14 days
+→ Notify parent with AI guidance
+
+🔐 Ethical & Safety Rules (VERY IMPORTANT)
+Rule E1 – No Medical Claims
+System must not use terms:
+"diagnosed", "disorder confirmed"
+
+Rule E2 – Explainability
+
+Every recommendation must include:
+
+Reason + Data Evidence
+
+
+Example:
+
+“Audio lessons recommended due to high phonetic error rate.”
+
+🧩 How This Looks in Spring Boot (Conceptual)
+{
+  "learningTrack": "Audio-Visual Dyslexia Support",
+  "rulesTriggered": [
+    "PHONETIC_ERROR_DOMINANCE",
+    "SLOW_COMPLETION"
+  ],
+  "recommendedActions": [
+    "Enable audio narration",
+    "Reduce text complexity",
+    "Increase repetition"
+  ]
+}
+
+
+
+### Screeening test
+🧩 Exam Structure (10–15 minutes total)
+Section	Skill Tested	Duration
+A	Letter & symbol recognition	2 min
+B	Phonological awareness	3 min
+C	Reading & decoding	4 min
+D	Writing & spelling	3 min
+E	Memory & sequencing	2 min
+🅰️ Section A: Letter & Symbol Recognition
+Task A1 – Letter Confusion Test
+
+Show pairs quickly:
+
+b – d
+p – q
+m – w
+n – u
+
+
+Ask:
+
+“Are these same or different?”
+
+📊 What you measure:
+
+Confusion frequency
+
+Response time
+
+🔍 Dyslexia Indicator:
+
+High confusion + slow response → visual processing difficulty
+
+🅱️ Section B: Phonological Awareness (KEY)
+Task B1 – Sound Matching
+
+Audio:
+
+“Which word starts with the same sound as ‘cat’?”
+
+Options:
+
+bat
+
+sun
+
+car ✅
+
+pen
+
+📊 Measure:
+
+Sound-letter mapping errors
+
+Task B2 – Non-Word Reading (VERY IMPORTANT)
+
+Show fake words:
+
+lat, pem, gop
+
+
+Dyslexic learners struggle more here than with real words.
+
+🔍 Indicator:
+
+Incorrect decoding of non-words → phonological deficit
+
+🅲 Section C: Reading & Decoding
+Task C1 – Timed Reading
+
+Short paragraph (age-appropriate).
+
+System measures:
+
+Reading speed
+
+Word skipping
+
+Repetitions
+
+Task C2 – Read-Aloud
+
+User reads aloud → speech-to-text
+
+AI compares:
+
+Spoken vs actual text
+
+Phonetic substitutions
+
+🔍 Indicator:
+
+Frequent phonetic substitutions → dyslexia marker
+
+🅳 Section D: Writing & Spelling
+Task D1 – Dictation
+
+Audio plays:
+
+“Elephant”
+
+User types.
+
+Analyze:
+
+Phonetic spelling (elefant)
+
+Letter omission (elphant)
+
+Task D2 – Sentence Copy
+
+User copies a sentence.
+
+Check:
+
+Letter order
+
+Missing words
+
+Reversals
+
+🔥 Your HF Sinhala dyslexia model fits PERFECTLY here.
+
+🅴 Section E: Memory & Sequencing
+Task E1 – Sequence Recall
+
+Show:
+
+3 – 7 – 2 – 9
+
+
+Hide → user repeats.
+
+Task E2 – Instruction Memory
+
+“Click the circle, then square, then triangle.”
+
+🔍 Indicator:
+
+Low sequence recall → working memory strain
+
+📊 Scoring Logic (NOT Marks-Based)
+
+You DO NOT show a “score”.
+
+You compute pattern indicators.
+
+Example Indicator Weights
+Indicator	Weight
+Phonetic errors	30%
+Letter reversals	25%
+Reading fluency	20%
+Memory issues	15%
+Response latency	10%
+🧮 Risk Level Classification
+0.00 – 0.39 → Low risk
+0.40 – 0.69 → Moderate indicators
+0.70 – 1.00 → High indicators
+
+
+Displayed as:
+
+“Learning Support Recommended”
+
+🧠 AI Explainability Output (JUDGES LOVE THIS)
+
+Example:
+
+“The learner shows difficulty with sound-letter mapping and frequent letter reversals. Audio-based learning is recommended.”
+
+🧩 How This Connects to Learning Track
+Indicator	Learning Track
+Phonetic errors	Audio-first
+Letter reversals	Visual tracing
+Word skipping	Chunked reading
+Memory issues	Repetition-based
+🔐 Ethical Safeguards
+
+✔ Clear disclaimer
+✔ No medical labels
+✔ Teacher review option
+✔ Parent visibility
+
+🧠 Spring Boot Implementation Hint
+
+Your backend stores:
+
+{
+  "indicators": {
+    "phonetic": 0.42,
+    "visual": 0.31,
+    "memory": 0.18
+  },
+  "riskLevel": "Moderate",
+  "recommendedTrack": "Audio-Visual Support"
+}
+
+🏆 Why This Screening Is Hackathon-Winning
+
+✔ Research-aligned
+✔ Not exam-like
+✔ AI explainable
+✔ Multilingual-ready
+✔ Non-existing as a full system
+
+
+
+### UI Rules
+
+# UI Specification – BrightBud
+
+> **Purpose:** This document defines the **non‑negotiable, mandatory UI rules and screen-level descriptions** for the Dyslexia & Learning Disability Support System. These rules must be followed to preserve accessibility, ethical compliance, and product uniqueness.
+
+---
+
+## 1. Global UI Principles (NON‑NEGOTIABLE)
+
+### 1.1 Accessibility First
+
+* Dyslexia-friendly fonts only (OpenDyslexic / Lexend / Atkinson Hyperlegible)
+* Minimum font size: **16px (body), 18–20px preferred**
+* Line spacing: **1.6× minimum**
+* Letter spacing: **+2–5%**
+* No justified text (left-aligned only)
+
+### 1.2 Color & Contrast
+
+* Background: soft off-white / pastel (no pure white)
+* Text: near-black, not pure black
+* Contrast ratio ≥ WCAG AA
+* No red-only indicators (always pair with icon + text)
+
+### 1.3 Cognitive Load Rules
+
+* One primary task per screen
+* Max 3 actionable buttons per screen
+* No auto-playing animations
+* No flashing, blinking, or parallax effects
+
+### 1.4 Language & Tone
+
+* No medical terms ("diagnosis", "disorder confirmed")
+* Use supportive language: "You’re improving", "Let’s try a new way"
+* Simple sentences, active voice
+
+---
+
+## 2. App Entry & Role Selection Screen
+
+### Purpose
+
+Identify user role clearly and safely.
+
+### UI Description
+
+* Full-screen card layout
+* Three large role cards:
+
+  * 👩‍🎓 Student
+  * 👨‍🏫 Teacher
+  * 👪 Parent
+
+### Rules
+
+* Icons + text (never text-only)
+* One tap = one role
+* No login required before role selection
+
+---
+
+## 3. Consent & Disclaimer Screen (MANDATORY)
+
+### Purpose
+
+Ethical and legal compliance.
+
+### UI Description
+
+* Calm, neutral screen
+* Clear headline: "About This Learning Tool"
+* Bullet points:
+
+  * This is NOT a medical diagnosis
+  * Used only for learning support
+  * Data privacy respected
+
+### Interaction
+
+* Checkbox: "I understand"
+* Continue button disabled until checked
+
+---
+
+## 4. Student Onboarding Screen
+
+### Purpose
+
+Collect minimal, non-invasive info.
+
+### UI Elements
+
+* Age range selector (not exact age)
+* Preferred language selector
+* Comfort icons:
+
+  * 📖 Reading
+  * ✍️ Writing
+  * 🎧 Listening
+
+### Rules
+
+* No grades, IQ, or marks asked
+* All questions optional
+
+---
+
+## 5. Initial Screening Exam UI
+
+### Structure
+
+* Progress bar (no percentage shown)
+* One task per screen
+* Large buttons
+
+### Section UI Rules
+
+* **Letter Tests:** Big symbols, spaced widely
+* **Audio Tasks:** Large play button, replay allowed
+* **Reading Tasks:** Highlight current word only
+* **Writing Tasks:** No spellcheck underline
+
+### Feedback
+
+* Neutral reinforcement only
+* Never show right/wrong explicitly
+
+---
+
+## 6. Screening Result Screen
+
+### Purpose
+
+Communicate results without stigma.
+
+### UI Description
+
+* Friendly summary card
+* Risk displayed as:
+
+  * Low / Moderate / High Support Recommended
+* Visual indicators (icons, bars – no scores)
+
+### Mandatory Section
+
+* "What this means" explanation
+* "What we will do next" preview
+
+---
+
+## 7. Personal Learning Track Dashboard (Student)
+
+### Layout
+
+* Single-column vertical flow
+* Today’s focus at top
+
+### Components
+
+* Greeting message
+* Learning mode indicator (Audio / Visual / Mixed)
+* Start Lesson button (primary CTA)
+* Progress ring (non-numeric)
+
+### Rules
+
+* No comparisons with other students
+* No leaderboard
+
+---
+
+## 8. Learning Session Screen (CORE UI)
+
+### Mandatory Layout Zones
+
+1. Content Area (center)
+2. Support Tools (bottom)
+3. Exit / Pause (top-right)
+
+### Support Tools
+
+* 🔊 Listen
+* 🖼️ Visual hint
+* 🔁 Repeat
+
+### Rules
+
+* Support tools always visible
+* Student never punished for using help
+
+---
+
+## 9. Adaptive Feedback UI
+
+### Purpose
+
+Guide, not judge.
+
+### UI Description
+
+* After-task message cards
+* Examples:
+
+  * "Let’s slow down together"
+  * "Audio helps you learn better"
+
+### Rules
+
+* No negative phrasing
+* Suggestions only, never commands
+
+---
+
+## 10. Progress & Growth Screen (Student)
+
+### UI Description
+
+* Timeline-based progress
+* Icons for skills improved
+* Simple language summaries
+
+### Prohibited
+
+* No test scores
+* No grade equivalents
+
+---
+
+## 11. Teacher Dashboard UI
+
+### Purpose
+
+Insight without overload.
+
+### Layout
+
+* Student list → student detail view
+
+### Student Detail View
+
+* Strengths section
+* Support-needed section
+* AI recommendations
+* Manual override controls
+
+### Rules
+
+* AI suggestions always editable
+* Teacher override > AI
+
+---
+
+## 12. Parent Dashboard UI
+
+### Purpose
+
+Clarity and reassurance.
+
+### Components
+
+* Weekly summary card
+* "How you can help at home" section
+* Simple charts (trend arrows only)
+
+### Rules
+
+* No technical jargon
+* No risk labels without explanation
+
+---
+
+## 13. Reports & PDF Export UI
+
+### Mandatory Sections
+
+* Child strengths
+* Learning methods that work
+* Progress trends
+* Next-week focus
+
+### Rules
+
+* Language must be encouraging
+* No raw AI scores exposed
+
+---
+
+## 14. Error & Failure States
+
+### Rules
+
+* Friendly messages only
+* Example: "Something didn’t load. Let’s try again."
+* Never blame the user
+
+---
+
+## 15. Non‑Negotiable UI Restrictions
+
+❌ No ads
+❌ No leaderboard
+❌ No competitive scoring
+❌ No forced speed tasks
+❌ No flashing animations
+❌ No medical terminology
+
+---
+
+## 16. Visual Identity (Mandatory)
+
+* Rounded corners
+* Soft shadows
+* Calm illustrations
+* Human-centered icons
+
+---
+
+## 17. Final UI Principle (Core Rule)
+
+> **The UI must always adapt to the learner — never force the learner to adapt to the UI.**
+
+
+### video model if needed 
+deepseek-ocr
+DeepSeek-OCR is a vision-language model that can perform token-efficient OCR.
+
+vision
+3b
+129.3K
+ Pulls
+3
+ Tags
+Updated 
+2 months ago
+
+granite3.2-vision
+A compact and efficient vision-language model, specifically designed for visual document understanding, enabling automated content extraction from tables, charts, infographics, plots, diagrams, and more.
+
+vision
+tools
+2b
+688.8K
+ Pulls
+5
+ Tags
+Updated 
+11 months ago
+
+ahmadwaqar/smolvlm2-256m-video
+Ultra-compact 256M vision-language model for video/image understanding. Supports visual QA, captioning, OCR, video analysis. Only 1.38GB VRAM. Built on SigLIP + SmolLM2. Available in Q8 and FP16. Apache 2.0 license.
+
+vision
+24
+ Pulls
+2
+ Tags
+Updated 
+yesterday
+
+openbmb/minicpm-v4.5
+A GPT-4o Level MLLM for Single Image, Multi Image and High-FPS Video Understanding on Your Phone
+
+vision
+8b
+9,542
+ Pulls
+11
+ Tags
+Updated 
+5 months ago
+
+ahmadwaqar/smolvlm2-500m-video
+Compact 500M vision-language model for video/image understanding. Supports visual QA, captioning, OCR, video analysis. Only 1.8GB VRAM. Built on SigLIP + SmolLM2. Available in Q8 and FP16. Apache 2.0 license.
+
+vision
+187
+ Pulls
+3
+ Tags
+Updated 
+3 weeks ago
+
+ahmadwaqar/smolvlm2-2.2b-instruct
+SmolVLM2-2.2B-Instruct is a compact multimodal model for image and video understanding. Built on SmolLM2-1.7B with SigLIP vision encoder. Supports visual QA, OCR, and video analysis. Available in Q8 and FP16 quantizations. Apache 2.0 license.
+
+vision
+170
+ Pulls
+2
+ Tags
+Updated 
+1 month ago
+
+openbmb/minicpm-v2.6
+A GPT-4V Level MLLM for Single Image, Multi Image and Video on Your Phone
+
+vision
+8b
+1,458
+ Pulls
+12
+ Tags
+Updated 
+7 months ago
+
+openbmb/minicpm-v4
+A GPT-4V Level MLLM for Single Image, Multi Image and Video on Your Phone
+
+vision
+4b
+844
+ Pulls
+12
+ Tags
+Updated 
+5 months ago
+
+ManishThota/llava_next_video
+LLaVA NeXT Video 7B DPO which can process video and multiple images at once
+
+vision
+3,491
+ Pulls
+1
+ Tag
+Updated 
+1 year ago
+
+anas/video-llava
+vision
+2,554
+ Pulls
+2
+ Tags
+Updated 
+1 year ago
+
+ManishThota/llava-video-merge
+vision
+1,654
+ Pulls
+1
+ Tag
+Updated 
+1 year ago
+
+hhui/fan1.0
+LMMs section for video proseccing.
+
+vision
+64
+ Pulls
+1
+ Tag
+Updated 
+1 year ago
+
+richardyoung/olmocr2
+State-of-the-art OCR (Optical Character Recognition) vision language model based on [allenai/olmOCR-2-7B-1025](https://huggingface.co/allenai/olmOCR-2-7B-1025).
+
+vision
+2,021
+ Pulls
+1
+ Tag
+Updated 
+3 months ago
+
+aha2025/llama-joycaption-beta-one-hf-llava
+oyCaption is an image captioning Visual Language Model (VLM) built from the ground up as a free, open, and uncensored model for the community to use in training Diffusion models.
+
+vision
+1,898
+ Pulls
+4
+ Tags
+Updated 
+5 months ago
+
+Keyvan/german-ocr-turbo
+German-OCR-Turbo ist ein fine-tuned Vision-Language-Modell basierend auf Qwen3-VL-2B, optimiert für die präzise Texterkennung aus deutschen Rechnungen, Formularen und Geschäftsdokumenten. Das Modell extrahiert strukturierte Daten im Markdown-Format.
+
+vision
+tools
+458
+ Pulls
+1
+ Tag
+Updated 
+1 month ago
+
+Keyvan/german-ocr
+German-OCR ist ein fine-tuned Vision-Language-Modell basierend auf Qwen2-VL-2B, optimiert für die präzise Texterkennung aus deutschen Rechnungen, Formularen und Geschäftsdokumenten. Das Modell extrahiert strukturierte Daten im Markdown-Format.
+
+vision
+269
+ Pulls
+1
+ Tag
+Updated 
+1 month ago
+
+ahmadwaqar/gui-owl
+GUI-Owl is a multimodal vision-language model by mPLUG/Alibaba for GUI understanding and automation. State-of-the-art on ScreenSpot, OSWorld, AndroidWorld benchmarks. Detects UI elements and automates tasks on desktop and mobile devices.
+
+vision
+147
+ Pulls
+2
+ Tags
+Updated 
+1 month ago
+
+Jayasimma/finetin
+Finetin is an efficient vision-language model designed for visual understanding and analysis on resource-constrained devices. Built for real-world deployment, Finetin delivers powerful image understanding capabilities while running smoothly on laptops, mo
+
+vision
+tools
+54
+ Pulls
+1
+ Tag
+Updated 
+1 month ago
+
+huihui_ai/granite3.2-vision-abliterated
+A compact and efficient vision-language model, specifically designed for visual document understanding, enabling automated content extraction from tables, charts, infographics, plots, diagrams, and more.
+
+vision
+tools
+2b
+5,390
+ Pulls
+5
+ Tags
+Updated 
+10 months ago
+
+ResQ/RAiS
+RAiS Visual Assistant 7B is a bilingual (English + Bahasa Melayu) multimodal AI model developed by ResQ based on llama 7B Vision It combines advanced visual understanding with natural-language reasoning, enabling text-and-image conversations
+
+vision
+7b
+13b
+32
+ Pulls
+2
+ Tags
+Updated 
+3 months ago
+
+© 2026 Ollama
+

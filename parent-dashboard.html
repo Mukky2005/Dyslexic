@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Dashboard - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .parent-dashboard {
+            min-height: 100vh;
+            background: var(--bg-primary);
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: var(--spacing-xl);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .child-selector {
+            background: rgba(255, 255, 255, 0.2);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+            backdrop-filter: blur(10px);
+        }
+
+        .dashboard-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+        }
+
+        .summary-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .summary-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+        }
+
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .trend-up {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .trend-down {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .trend-stable {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+        }
+
+        .metric-card {
+            background: var(--bg-primary);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--accent-primary);
+            margin: var(--spacing-sm) 0;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .help-at-home {
+            background: linear-gradient(135deg, #4A90E2, #50C878);
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .help-at-home h3 {
+            color: white;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .help-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .help-list li {
+            padding: var(--spacing-sm) 0;
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-sm);
+        }
+
+        .help-list i {
+            margin-top: 4px;
+            font-size: 18px;
+        }
+
+        .weekly-report {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .report-section {
+            margin: var(--spacing-lg) 0;
+        }
+
+        .activity-timeline {
+            position: relative;
+            padding-left: var(--spacing-xl);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: var(--spacing-lg);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -18px;
+            top: 12px;
+            width: 2px;
+            height: calc(100% - 12px);
+            background: var(--bg-primary);
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        .timeline-date {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .timeline-content {
+            background: var(--bg-primary);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-sm);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <i class="fas fa-seedling"></i> BrightBud
+        </a>
+        <button class="navbar-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="navbar-links" id="navbarLinks">
+            <a href="parent-dashboard.html" class="nav-link">Dashboard</a>
+            <button class="user-profile" onclick="logout()">
+                <i class="fas fa-user-circle"></i> <span id="navUserName">Parent</span>
+            </button>
+        </div>
+    </nav>
+    <div class="parent-dashboard">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="header-content">
+                <h1>Parent Dashboard</h1>
+                <p style="opacity: 0.95; margin-top: var(--spacing-sm);">
+                    Track your child's learning journey and discover how to support them at home
+                </p>
+                <div class="child-selector">
+                    <i class="fas fa-user"></i>
+                    <select
+                        style="background: transparent; border: none; color: white; font-size: 16px; cursor: pointer;">
+                        <option>Amara Silva</option>
+                        <option>Kasun Silva</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="dashboard-content">
+            <!-- Weekly Summary -->
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <h2>This Week's Progress</h2>
+                        <p style="color: var(--text-secondary);">
+                            Amara is making great progress!
+                            <span class="trend-indicator trend-up">
+                                <i class="fas fa-arrow-up"></i>
+                                15% improvement
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <i class="fas fa-book-open" style="font-size: 24px; color: var(--accent-primary);"></i>
+                        <div class="metric-value">12</div>
+                        <div class="metric-label">Lessons Completed</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <i class="fas fa-clock" style="font-size: 24px; color: var(--accent-secondary);"></i>
+                        <div class="metric-value">3.5</div>
+                        <div class="metric-label">Hours Practiced</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <i class="fas fa-fire" style="font-size: 24px; color: #FFA500;"></i>
+                        <div class="metric-value">7</div>
+                        <div class="metric-label">Day Streak</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <i class="fas fa-star" style="font-size: 24px; color: #FFD700;"></i>
+                        <div class="metric-value">85%</div>
+                        <div class="metric-label">Accuracy Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How to Help at Home -->
+            <div class="help-at-home">
+                <h3><i class="fas fa-home"></i> How You Can Help at Home</h3>
+                <p style="opacity: 0.95; margin-bottom: var(--spacing-md);">
+                    Based on Amara's learning profile, here are personalized suggestions:
+                </p>
+                <ul class="help-list">
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span><strong>Read together daily:</strong> Spend 15-20 minutes reading aloud together. Let
+                            Amara choose books she enjoys.</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span><strong>Use audio books:</strong> Amara learns well through listening. Try audiobooks
+                            during car rides or before bed.</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span><strong>Practice spelling with games:</strong> Make spelling fun with word games, puzzles,
+                            or writing stories together.</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span><strong>Celebrate small wins:</strong> Praise effort and progress, not just results. Build
+                            confidence with encouragement.</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span><strong>Create a quiet study space:</strong> Minimize distractions during learning time.
+                            Use good lighting and comfortable seating.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Weekly Report -->
+            <div class="weekly-report">
+                <div class="section-header">
+                    <h2>Detailed Weekly Report</h2>
+                    <button class="btn btn-primary" onclick="downloadReport()">
+                        <i class="fas fa-download"></i>
+                        Download PDF
+                    </button>
+                </div>
+
+                <div class="report-section">
+                    <h3>Strengths This Week</h3>
+                    <div class="alert alert-success">
+                        <i class="fas fa-star icon"></i>
+                        <div>
+                            <ul style="margin: 0; padding-left: var(--spacing-lg);">
+                                <li>Excellent progress in listening comprehension</li>
+                                <li>Improved reading fluency with audio support</li>
+                                <li>Consistent daily practice habits</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Areas for Growth</h3>
+                    <div class="alert alert-info">
+                        <i class="fas fa-lightbulb icon"></i>
+                        <div>
+                            <ul style="margin: 0; padding-left: var(--spacing-lg);">
+                                <li>Spelling accuracy can improve with more practice</li>
+                                <li>Reading speed is developing well, continue current pace</li>
+                                <li>Memory exercises showing steady improvement</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Recent Activity</h3>
+                    <div class="activity-timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-date">Today, 4:30 PM</div>
+                            <div class="timeline-content">
+                                Completed "Phonetic Reading Practice" lesson with 90% accuracy
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">Today, 3:45 PM</div>
+                            <div class="timeline-content">
+                                Practiced spelling exercises for 20 minutes
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">Yesterday, 5:00 PM</div>
+                            <div class="timeline-content">
+                                Completed memory and sequencing activities
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">Yesterday, 4:15 PM</div>
+                            <div class="timeline-content">
+                                Finished reading comprehension lesson
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Teacher's Notes</h3>
+                    <div class="card" style="background: var(--bg-primary);">
+                        <p style="font-style: italic; color: var(--text-primary);">
+                            "Amara is showing wonderful progress this week! Her listening skills are excellent,
+                            and she's becoming more confident in her reading. I recommend continuing with audio-based
+                            learning at home. Keep up the great work!"
+                        </p>
+                        <p style="margin-top: var(--spacing-sm); color: var(--text-secondary); font-size: 14px;">
+                            — Ms. Perera, Learning Specialist
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Section -->
+            <div class="card">
+                <h3>Need Support?</h3>
+                <p style="color: var(--text-secondary); margin-bottom: var(--spacing-md);">
+                    Have questions or concerns? We're here to help!
+                </p>
+                <div class="flex gap-md">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-envelope"></i>
+                        Contact Teacher
+                    </button>
+                    <button class="btn btn-outline">
+                        <i class="fas fa-calendar"></i>
+                        Schedule Meeting
+                    </button>
+                    <button class="btn btn-outline">
+                        <i class="fas fa-question-circle"></i>
+                        Help Center
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('navbarLinks').classList.toggle('active');
+        }
+
+        function downloadReport() {
+            alert('Downloading weekly progress report as PDF...');
+            // In production, this would generate and download a PDF report
+        }
+    </script>
+</body>
+
+</html>
