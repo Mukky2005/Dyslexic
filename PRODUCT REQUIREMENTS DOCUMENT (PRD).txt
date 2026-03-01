@@ -1,0 +1,1690 @@
+PRODUCT REQUIREMENTS DOCUMENT (PRD)
+DyslexiaLearn: Adaptive Speech-Enabled Learning Platform for Dyslexic Students
+Version: 1.0
+Date: January 2026
+Status: Ready for Development
+
+EXECUTIVE SUMMARY
+DyslexiaLearn is an adaptive learning platform designed specifically for dyslexic students (ages 4-12) combining evidence-based pedagogy with AI and speech technology. The platform enables weekly feedback loops between parents, teachers, and the system to prevent students from falling silently behind.
+Key Value Propositions
+
+Weekly Accountability Loop: Continuous feedback ensures early intervention
+Manageable Scale: Teachers handle max 15 students for quality intervention
+Teacher-Centric Design: Teachers define HOW; system provides WHAT
+Speech-First Learning: Voice reduces cognitive load for dyslexic learners
+Organization Integration: Schools/NGOs collaborate with structured approval
+
+Success Metrics
+
+Weekly parent engagement rate > 80%
+Student progress improvement within 30 days
+Teacher satisfaction score > 4.5/5
+95% system uptime
+AI report accuracy > 90%
+
+
+PRODUCT OVERVIEW
+Target Users
+
+Students (4-12 years): Early learners with dyslexia (Low/Mid/High severity)
+Teachers: Educators managing 15-20 students
+Parents: Primary caregivers linked to students
+Organizations: Schools and NGOs (10-15 teachers per org)
+Admins: Platform administrators managing approvals
+
+Core Principles
+"The system defines WHAT kind of learning must happen. The teacher defines HOW it happens."
+
+No fixed textbooks
+No fixed lessons
+No rigid timelines
+Only mandatory learning dimensions with adaptive depth
+
+Scope (MVP)
+Included:
+
+Multi-method authentication (Email/Password + Google OAuth)
+Organization collaboration with admin approval workflow
+Teacher, Parent, Student dashboards (role-based)
+Speech-enabled interactive learning module
+2-test dyslexia screening assessment (40 questions total)
+Weekly parent feedback loop with AI processing
+AI-generated weekly/monthly reports
+Progress tracking and analytics
+Activity library and assignment system
+
+Future Phases:
+
+Video conferencing
+Mobile apps
+Advanced predictive analytics
+Multi-language expansion
+
+
+SYSTEM ARCHITECTURE
+High-Level Architecture
+Frontend Layer (React/Vue)
+    ↓ (HTTPS/REST API)
+API Gateway (Authentication, Rate Limiting, CORS)
+    ↓
+Backend Services (Microservices)
+    ├── Auth Service
+    ├── Learning Service
+    ├── Assessment Service
+    ├── Speech Service
+    ├── Analytics Service
+    ├── Report Generation Service
+    └── Notification Service
+    ↓
+External Integrations
+    ├── Google OAuth 2.0
+    ├── Google Cloud Speech API
+    ├── Local LLM (Report generation)
+    └── Email Service
+    ↓
+Data Layer
+    ├── PostgreSQL (primary database)
+    ├── Redis (caching, sessions)
+    └── Cloud Storage (audio, PDFs)
+Technical Stack
+Frontend:
+
+React 18+ or Vue 3+
+Redux or Vuex (state management)
+Axios (HTTP client)
+Web Speech API (browser native STT)
+Tailwind CSS or Material UI
+Responsive design (mobile-first)
+
+Backend:
+
+Node.js (Express) or Python (FastAPI)
+PostgreSQL (relational data)
+Redis (caching, sessions)
+JWT tokens (authentication)
+Bull or Celery (job scheduling)
+
+External Services:
+
+Google Cloud Speech-to-Text & Text-to-Speech
+Google OAuth 2.0
+Ollama or LiteLLM (local LLM for reports)
+SendGrid or AWS SES (email)
+AWS S3 or Google Cloud Storage (files)
+ReportLab (PDF generation)
+
+
+UNIVERSAL LEARNING FRAMEWORK
+6-Layer Curriculum Skeleton
+Every student (Low/Mid/High) follows this structure. Depth and intensity vary.
+LayerPurposeExample1. Sensory AccessMultiple sensory modes for concept understandingVisual aids + audio + movement2. RecognitionRecognition before recallMatching games, spot-the-difference3. ProcessingActive work with conceptSorting, sequencing, reasoning4. ExpressionChoice-based demonstrationSpeaking, drawing, acting (not forced writing)5. Confidence & EmotionEmotional safety + positive reinforcementPraise, reflection, celebration6. Real-World TransferConnection to daily lifeHome activities, observation tasks
+Dyslexia Level Classification
+Scoring: Combined score from 2 tests (40 questions total)
+
+NORMAL (Score > 0.8): No significant dyslexia detected
+LOW_LEVEL (Score 0.7-0.8): Mild difficulty; strengthen weak areas
+MID_LEVEL (Score 0.5-0.7): Moderate difficulty; structured + freedom
+HIGH_LEVEL (Score < 0.5): Severe difficulty; learning identity first
+
+
+USER ROLES & ACCESS CONTROL
+Role Hierarchy
+Platform Admin
+    ↓
+Organization Admin (School/NGO)
+    ├── Teacher
+    │   └── Student
+    │       └── Parent (indirect via Student)
+Access Matrix
+FeatureStudentTeacherParentOrg AdminPlatform AdminView own profile✅✅✅✅✅Take tests✅✅ (demo)❌❌❌View assigned activities✅✅✅ (parent can view/assign)❌❌Generate reports❌✅✅❌❌Assign activities❌✅❌❌❌Manage students❌✅ (own students)❌✅✅Manage teachers❌❌❌✅✅Approve organizations❌❌❌❌✅
+Critical Linking Rules
+
+Organization → Teacher: Direct (1-to-many); Teacher ⊆ Organization
+Teacher → Student: Direct (1-to-many); Student ⊆ Teacher
+Student → Parent: Indirect; via Student email/ID
+Teacher ↔ Parent: NO direct link; communication only through System
+
+
+USER STORIES & FLOWS
+Story 1: Landing Page & Organization Collaboration
+User: School Principal / Organization Head
+Flow:
+
+User lands on homepage
+
+Hero section describes solution
+Two CTAs: "Collaborate With Us" + "Join Us"
+
+
+Click "Collaborate With Us"
+
+Form appears with fields:
+
+Organization name
+Type (School/NGO)
+District, State
+Official email
+Contact person name
+Phone number
+Verification documents (upload)
+
+
+
+
+System saves request (Status: PENDING_APPROVAL)
+Platform admin reviews in dashboard
+
+View documents
+Decision: APPROVE or REJECT
+Send confirmation email with credentials
+
+
+Org can now onboard 10-15 teachers
+
+Story 2: Teacher Registration & Google Auth
+User: Teacher
+Flow - Email/Password:
+
+Click "Join Us" → Select "Teacher" role
+Registration form appears:
+
+Full Name
+School/Organization (dropdown)
+Email, Phone, Password
+
+
+System validates:
+
+Email uniqueness
+Phone format
+Password strength (8+ chars, 1 uppercase, 1 number, 1 special)
+
+
+On success:
+
+Account created
+Auto-logged in
+Redirected to Teacher Dashboard
+Welcome email sent
+
+
+
+Flow - Google Auth:
+
+Click "Continue with Google"
+
+Google OAuth consent screen
+System retrieves: email, name, picture
+
+
+If existing user:
+
+Auto-login
+Redirect to Dashboard
+
+
+If new user:
+
+Prompt for: Organization name, Phone
+Account created
+Redirect to Dashboard
+
+
+
+Story 3: Parent Registration & Student Linking
+User: Parent
+Flow:
+
+Click "Join Us" → Select "Parent"
+Form appears:
+
+Parent Role (Father/Mother/Guardian)
+Full Name, Email, Phone
+Password
+Student Email ID (required, must exist)
+
+
+System validates:
+
+Student email exists
+Parent email uniqueness
+Password strength
+
+
+On success:
+
+Parent account created
+Linked to student
+Redirect to Parent Dashboard
+
+
+On failure:
+
+Error: "Student not found" (if email invalid)
+
+
+
+Story 4: Student Registration & Self-Enrollment
+User: Student (or Parent creating for child)
+Flow:
+
+Click "Join Us" → Select "Student"
+Registration form:
+
+Full Name, Email, Date of Birth
+System auto-calculates Age
+Select Parent Structure: Single Parent / Both Parents
+
+
+Conditional Parent Flow:
+IF Single Parent:
+
+Enter: Parent name, email, phone, relationship
+
+IF Both Parents:
+
+Enter Parent 1 details
+Enter Parent 2 details
+
+
+Set Password (auto-validated)
+On success:
+
+Student account created
+Parent accounts created
+Links established
+Redirect to Initial Dyslexia Screening Test
+
+
+
+Story 5: Initial Dyslexia Screening
+User: Student
+Goal: Determine dyslexia severity level
+Flow:
+
+Student starts Screening Test 1 (20 questions)
+
+Screen displays encouraging message: "Take your time. You're doing great!"
+
+
+Test Structure - 8 Sessions:
+
+SessionTypeQ CountSkill1Letter Differentiation3Visual discrimination2Letter Sound Recognition2Auditory processing3Word Sound Recognition3Phoneme identification4Object Identification2Visual-word association5Emoji/Icon Recognition3Symbol recognition6Letter Typing from Sound2Motor + auditory7Word Spelling3Orthography8Reinforcement2Consistency
+
+Question Flow:
+
+Audio: Question read aloud (TTS)
+Display: Options or recording interface
+Student: Selects or speaks answer
+Recording: Voice transcribed (STT)
+NO immediate feedback ("right/wrong")
+Proceed to next question
+
+
+After Test 1:
+
+All responses logged
+Scores calculated internally
+Immediate start of Test 2 (Validation)
+
+
+After Test 2:
+
+Combine results: (Test1_score + Test2_score) / 2
+Classification:
+
+Score > 0.8 → NORMAL
+Score 0.7-0.8 → LOW_LEVEL
+Score 0.5-0.7 → MID_LEVEL
+Score < 0.5 → HIGH_LEVEL
+
+
+
+
+Save to database:
+
+Initial screening record
+All session scores
+Difficulty tag assigned
+
+
+Redirect to Student Dashboard
+
+Show: "Assessment complete! Starting your learning journey..."
+
+
+
+
+DASHBOARD SPECIFICATIONS
+Teacher Dashboard
+Header:
+
+Logo, Teacher Name, Settings menu, Logout
+
+Analytics Overview Section:
+
+Average performance % of all students
+Dyslexia risk distribution (pie/bar chart)
+High/Mid/Low student counts
+Quick stats cards
+
+Student List Section:
+
+Each student = expandable card/row
+Shows: Photo, Name, Dyslexia tag, Performance trend
+On expand: Current performance, past performance, AI summary
+On "View Full Report": Opens Student Profile page
+Features: Search, Filter by level, Sort by performance
+
+Student Profile Page:
+Section A: Student Header
+
+Large profile image (150px)
+Name and dyslexia tag (color-coded)
+Buttons: "Assign Activity", "View Speech Analytics"
+
+Section B: Learning Analytics
+
+Consecutive learning weeks
+Weekly performance chart (line graph)
+Trend indicator: Improving / Stagnant / Declining
+Last activity timestamp
+Total tests taken, average accuracy %
+
+Section C: AI Summary
+
+2-3 paragraph auto-generated summary
+Key strengths
+Areas needing support
+Recommended focus areas
+Updates automatically after each retest
+
+Section D: Report Generation
+Button 1: "Generate Weekly Report"
+
+Collects last 7 days data
+Feeds to AI (local LLM)
+Generates PDF with:
+
+Date range, student name/ID, severity level
+Tests taken, accuracy %, mistakes by category
+Weak areas, trend analysis
+AI insights & recommendations
+Generated timestamp
+
+
+User downloads PDF
+
+Button 2: "Generate Monthly Report"
+
+Same as weekly but for last 30 days
+If insufficient data: uses available data only
+Includes week-to-week comparison
+Skill improvement trends
+Mistake reduction analysis
+
+Parent Dashboard
+Header:
+
+Logo, [Child Name], Settings, Logout
+
+Progress Tracking Section:
+
+Continuous learning days: "14 days"
+Days remaining: "16 days"
+Progress bar: ████████░░ 65%
+Trend indicator: ⬆ Improving / ➖ Stable / ⬇ Declining
+
+Dyslexia Severity Display:
+
+Large color-coded tag: Low-Level 🟢 / Mid-Level 🟡 / High-Level 🔴
+1-line explanation in simple language
+
+Performance Summary Section:
+
+2-3 plain-language sentences
+Examples: "Your child is improving with letter recognition!"
+"Reading speed improved by 15% this week"
+
+Weekly Auto-Generated Summary:
+
+Days practiced this week
+Areas of success
+Areas needing attention
+Consistency indicator
+
+Report Generation Buttons:
+Weekly Report Button
+
+Uses last 7 days data
+Content: Common mistakes, progress, consistency, timestamps
+PDF download
+
+Monthly Report Button
+
+Uses last 30 days data
+Content: Week-to-week comparison, skill trends, engagement timeline
+PDF download
+
+All reports must clearly show:
+
+Data range (e.g., "Jan 23 - Jan 30")
+Learning timeline
+Generated date/time
+
+Assigned Activity Section:
+
+Teacher-assigned activity display:
+
+Activity name
+Objective (simple language)
+Instructions for parent
+Expected outcomes
+Time needed
+Status: Not Started / In Progress / Completed
+Button: "Mark Completed" (when done)
+
+
+
+Student Dashboard
+Design Philosophy:
+
+Minimal, calm UI
+Large readable text (16pt+)
+No animations or intimidating visuals
+Encouraging tone ONLY
+NO comparative elements
+NO student ID visible
+
+Layout:
+Header Section:
+
+Student name (large, friendly)
+Avatar/profile picture (80px)
+"Student" role label
+Light/Dark mode toggle (default: Light)
+
+Progress Counter (Simple):
+
+"Tests completed: 14"
+NO percentage bars or graphs
+NO complex metrics
+
+Positive Feedback Section:
+
+Rotating encouraging messages:
+
+"You're doing great! 🌟"
+"Nice progress this week 👏"
+"Keep going — you're improving 💪"
+"You've completed 14 tests! Amazing! 🎉"
+
+
+Large font (18pt+)
+High contrast colors
+Simple vocabulary
+
+Badges & Achievements:
+
+Grid/card layout
+Each badge shows: icon, title, one-line explanation
+Examples:
+
+"Reading Champion" - Completed Level 1 Reading
+"Sound Speller" - Completed phonics level
+"Word Reader" - Completed word reading
+
+
+NO percentage bars
+NO ranking/comparison
+
+Action Buttons:
+
+"Start Learning" (large, clear)
+"View Activity" (if assigned)
+"Take Test" (if assigned)
+
+Accessibility Requirements:
+
+Large fonts throughout (min 16pt)
+High contrast (WCAG AA compliant)
+Soft, non-aggressive colors
+Minimal icons
+Clear spacing
+
+Strict Constraints:
+
+❌ No complex animations
+❌ No intimidating visuals
+❌ No dense paragraphs
+❌ No technical jargon
+❌ No competitive elements
+❌ No student ID visible
+
+
+SPEECH-ENABLED LEARNING MODULE
+Text-to-Speech (TTS)
+Provider: Google Cloud Text-to-Speech (or equivalent)
+Features:
+
+All UI elements read aloud on click/focus
+Button labels speak their function
+Test questions read before displaying options
+Multiple voice options (male/female, accents)
+Speed control: Normal / Slow (0.8x recommended)
+Language support: English, Tamil
+Visual indicator when speaking (pulsing icon)
+
+Implementation:
+javascript// All interactive elements have data-speak-text
+<button data-speak-text="Start Learning">Start Learning</button>
+
+// On focus/click: TTS triggers
+element.addEventListener('focus', () => tts.speak(element));
+Speech-to-Text (STT)
+Provider: Google Cloud Speech-to-Text (or Web Speech API for browser)
+Features:
+
+Capture student voice input
+Transcribe to text with >90% accuracy
+Support: Word pronunciation, sentences, letter/word spelling
+Real-time interim transcript display
+Recording indicator (animated)
+Playback option ("Listen again")
+
+Recording Interface:
+┌──────────────────────────┐
+│ 🎤 [Pulse Animation]    │
+│ "Listening..."          │
+├──────────────────────────┤
+│ Interim transcript...   │
+├──────────────────────────┤
+│ [Record] [Stop] [Play]  │
+├──────────────────────────┤
+│ Final transcript...     │
+│ [Submit] [Try Again]    │
+└──────────────────────────┘
+Answer Comparison & Scoring
+Algorithm:
+
+Normalize both answers (lowercase, trim whitespace)
+Calculate similarity score using Levenshtein distance
+Classification:
+
+Exact match (100%) → Correct
+Similarity > 0.85 → Correct
+Similarity 0.65-0.85 → Partial (identify error type)
+Similarity < 0.65 → Incorrect
+
+
+Error Types:
+
+Missing letters
+Extra letters
+Letter reversal
+Mispronunciation
+Other
+
+
+Log to database:
+
+json{
+  "question_id": "Q_WSR_003",
+  "expected": "apple",
+  "transcribed": "apel",
+  "similarity": 0.80,
+  "is_correct": false,
+  "error_type": "missing_letters",
+  "timestamp": "2026-01-30T14:23:45Z"
+}
+
+WEEKLY FEEDBACK LOOP SYSTEM
+Automated Weekly Cycle
+STEP 1: Student Practices (Continuous)
+
+Logs in, does activities
+System tracks: tests, mistakes, accuracy, time
+
+STEP 2: Parent Feedback (DUE FRIDAY)
+
+Parent receives reminder Friday morning
+Fills simple form (6 fields, 2 min):
+
+Overall progress: ⬆ Improving / ➖ Same / ⬇ Declining
+Reading: Improved / Same / Worse
+Writing: Improved / Same / Worse
+Recognition: Improved / Same / Worse
+Time spent: <15 / 15-30 / 30+ min (optional)
+Comments: Free text (max 500 chars)
+
+
+
+STEP 3: System Processes (SATURDAY MORNING)
+
+Compares this week vs last week
+Compares parent feedback vs in-app metrics
+Generates AI Status:
+
+🟢 GREEN: Stable Improvement (score > 0.7)
+🟡 YELLOW: Stagnant (score 0.4-0.7)
+🔴 RED: Regression/Needs Attention (score < 0.4)
+
+
+
+STEP 4: Teacher Dashboard Updates (SATURDAY MORNING)
+
+Students ranked by urgency
+Red students at top
+For each student shows:
+
+Last 4 weeks trend (⬆➖⬇)
+Parent comments (highlighted)
+AI-flagged concerns
+Suggested teacher actions
+
+
+
+STEP 5: Teacher Intervention (MONDAY-FRIDAY)
+
+Reviews dashboard
+For RED: Assign extra practice, adjust difficulty, 1-on-1 attention
+For YELLOW: Monitor closely
+For GREEN: Continue regular activities
+
+STEP 6: Loop Continues Next Week
+Database Tables
+sqlParentFeedback:
+- student_id, parent_id, week_number
+- reading_status, writing_status, recognition_status
+- overall_trend (improving/same/declining)
+- time_spent_minutes, parent_comments
+- created_at
+
+ProgressTrend (Auto-generated):
+- student_id, week_number
+- ai_status (green/yellow/red)
+- confidence_score (0-1)
+- reason_text, flagged_concerns, suggested_actions
+- created_at
+
+TeacherNotes:
+- student_id, teacher_id, week_number
+- intervention_type, notes, created_at
+Trend Score Calculation
+Baseline: 0.5
+
++ 0.3 if parent says "improving"
+- 0.3 if parent says "declining"
+
++ 0.15 per area that improved (reading/writing/recognition)
+- 0.15 per area that worsened
+
++ 0.2 if avg accuracy > 75%
+- 0.2 if avg accuracy < 50%
+
++ 0.1 if practiced ≥ 5 days
+- 0.1 if practiced < 2 days
+
+Final: Clamp to [0, 1]
+
+Result:
+- score > 0.7 → GREEN
+- 0.4-0.7 → YELLOW
+- < 0.4 → RED
+
+AI REPORT GENERATION
+Report Prompt Engineering
+System Prompt Template:
+You are a dyslexia-friendly education specialist creating progress reports.
+
+TASK: Generate a {REPORT_TYPE} ({REPORT_DURATION}) report for {STUDENT_NAME}, age {AGE}, severity: {SEVERITY}.
+
+DATA:
+- Date range: {START} to {END}
+- Tests taken: {COUNT}
+- Average accuracy: {AVG_ACCURACY}%
+- Mistakes by category: {MISTAKES_JSON}
+- Parent feedback: {FEEDBACK}
+- Teacher notes: {NOTES}
+- Previous week: {PREV_WEEK}
+
+REQUIREMENTS:
+1. Simple language (8th grade max)
+2. Organize: Summary | Strengths | Focus Areas | Progress | Recommendations
+3. NEVER hallucinate - only use provided data
+4. Include specific examples and dates
+5. Be positive and encouraging
+6. End with motivational message
+
+OUTPUT: JSON with keys: summary, strengths, focus_areas, progress, recommendations, motivational_message
+Example Output:
+json{
+  "summary": "Sarah made steady progress this week in letter recognition. Her confidence is growing with consistent daily practice.",
+  "strengths": [
+    "Improved letter sound recognition from 60% to 75%",
+    "Strong engagement with audio activities",
+    "Practiced 5/7 days this week"
+  ],
+  "focus_areas": [
+    "Letter reversals (b/d confusion) - 30% error rate",
+    "Word spelling - needs more phonetic foundation"
+  ],
+  "progress": "Sarah improved letter recognition by 15% vs last week. Completed 12 tests with 72% average accuracy.",
+  "recommendations": [
+    "Assign letter sorting activity (b vs d)",
+    "Increase phonics drills to 3x weekly",
+    "Continue voice-based answers",
+    "Use clay/sand for letter formation"
+  ],
+  "motivational_message": "Sarah, you're improving every day! Your hard work is paying off. Keep practicing! 🌟"
+}
+
+API SPECIFICATIONS (Key Endpoints)
+Auth Endpoints
+POST /api/v1/auth/register
+  Body: { role, email, password, phone, name, ... }
+  Response: { user_id, token, user_data }
+
+POST /api/v1/auth/login
+  Body: { email, password }
+  Response: { token, user_data, role }
+
+GET /api/v1/auth/google/callback
+  Query: { code, state }
+  Response: { token, user_data, is_new_user }
+
+POST /api/v1/auth/logout
+  Response: { success: true }
+Organization Endpoints
+POST /api/v1/organizations/collaboration-request
+  Body: { org_name, type, district, state, email, documents }
+  Response: { request_id, status: "PENDING_APPROVAL" }
+
+PATCH /api/v1/admin/collaboration-requests/:id
+  Body: { decision: "APPROVE"|"REJECT", reason? }
+  Response: { success, org_id }
+Dashboard Endpoints
+GET /api/v1/teachers/dashboard
+  Response: { avg_performance, risk_distribution, students }
+
+GET /api/v1/teachers/students/:student_id
+  Response: { student_data, performance_trend, ai_summary }
+
+GET /api/v1/parents/dashboard
+  Response: { child_data, learning_days, progress_percent, activities }
+
+GET /api/v1/students/dashboard
+  Response: { name, avatar, badges, tests_completed }
+Assessment Endpoints
+GET /api/v1/assessments/screening-test/questions
+  Query: { session, question_index }
+  Response: { question_id, text, audio_url, options }
+
+POST /api/v1/assessments/screening-test/submit-answer
+  Body: { question_id, answer, audio_transcription? }
+  Response: { success, next_question_id }
+
+POST /api/v1/assessments/finalize
+  Body: { student_id }
+  Response: { combined_score, dyslexia_level, report_id }
+Report Endpoints
+POST /api/v1/reports/generate-ai-report
+  Body: { student_id, data_range: "weekly"|"monthly", for_role }
+  Response: { report_id, status: "processing" }
+
+GET /api/v1/reports/:report_id/pdf
+  Response: { pdf_file_stream }
+Activity Endpoints
+GET /api/v1/activities/library
+  Query: { dyslexia_level }
+  Response: { activities: [...] }
+
+POST /api/v1/teachers/students/:student_id/assign-activity
+  Body: { activity_id }
+  Response: { success, activity_data }
+
+GET /api/v1/students/activity-assigned
+  Response: { assigned_activity }
+Feedback Endpoints
+POST /api/v1/parents/weekly-feedback
+  Body: { student_id, week_number, overall_trend, reading_status, ... }
+  Response: { success, feedback_id }
+
+GET /api/v1/teachers/dashboard/priorities
+  Response: { red_priority, yellow_priority, green_stable }
+
+This PRD document provides developers with comprehensive specifications for building DyslexiaLearn. Continue to Part 2 for Database Schema, Curriculum Details, and Additional Specifications.
+
+
+PRD PART 2: DATABASE SCHEMA & DETAILED SPECIFICATIONS
+DATABASE SCHEMA
+Core Tables
+sql-- Users Table
+CREATE TABLE users (
+  id BIGSERIAL PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  phone VARCHAR(20),
+  full_name VARCHAR(255) NOT NULL,
+  password_hash VARCHAR(255),
+  role ENUM('student', 'teacher', 'parent', 'org_admin', 'platform_admin'),
+  profile_picture_url VARCHAR(500),
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  oauth_provider VARCHAR(50),
+  oauth_id VARCHAR(255),
+  INDEX (email),
+  INDEX (role),
+  INDEX (created_at)
+);
+
+-- Organizations Table
+CREATE TABLE organizations (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  type ENUM('school', 'ngo') NOT NULL,
+  district VARCHAR(100) NOT NULL,
+  state VARCHAR(100) NOT NULL,
+  official_email VARCHAR(255) NOT NULL,
+  contact_person_name VARCHAR(255),
+  phone VARCHAR(20),
+  status ENUM('pending', 'approved', 'rejected', 'active', 'inactive'),
+  verified_documents_url TEXT,
+  rejection_reason TEXT,
+  approval_date TIMESTAMP,
+  max_teachers INT DEFAULT 15,
+  current_teachers_count INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (status),
+  INDEX (district, state)
+);
+
+-- Organization Admins
+CREATE TABLE organization_admins (
+  id BIGSERIAL PRIMARY KEY,
+  organization_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (organization_id) REFERENCES organizations(id),
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  UNIQUE (organization_id, user_id)
+);
+
+-- Teachers Table
+CREATE TABLE teachers (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL UNIQUE,
+  organization_id BIGINT NOT NULL,
+  status ENUM('active', 'inactive', 'suspended') DEFAULT 'active',
+  student_count INT DEFAULT 0,
+  max_students INT DEFAULT 15,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (organization_id) REFERENCES organizations(id),
+  INDEX (organization_id),
+  INDEX (status),
+  CONSTRAINT max_students_check CHECK (student_count <= 20)
+);
+
+-- Students Table
+CREATE TABLE students (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL UNIQUE,
+  teacher_id BIGINT NOT NULL,
+  organization_id BIGINT NOT NULL,
+  date_of_birth DATE NOT NULL,
+  age INT GENERATED ALWAYS AS (YEAR(CURRENT_DATE) - YEAR(date_of_birth)) STORED,
+  student_id_string VARCHAR(50) UNIQUE,
+  dyslexia_level ENUM('normal', 'low_level', 'mid_level', 'high_level'),
+  dyslexia_severity_score DECIMAL(3,2),
+  learning_weeks INT DEFAULT 0,
+  consecutive_learning_days INT DEFAULT 0,
+  status ENUM('active', 'inactive') DEFAULT 'active',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (teacher_id) REFERENCES teachers(id),
+  FOREIGN KEY (organization_id) REFERENCES organizations(id),
+  INDEX (teacher_id),
+  INDEX (dyslexia_level),
+  INDEX (organization_id),
+  INDEX (created_at)
+);
+
+-- Parents Table
+CREATE TABLE parents (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL UNIQUE,
+  parent_role_type ENUM('father', 'mother', 'guardian'),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Parent-Student Links
+CREATE TABLE parent_student_links (
+  id BIGSERIAL PRIMARY KEY,
+  parent_id BIGINT NOT NULL,
+  student_id BIGINT NOT NULL,
+  nickname_for_student VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (parent_id) REFERENCES parents(id),
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  UNIQUE (parent_id, student_id)
+);
+
+-- Assessment Sessions
+CREATE TABLE assessment_sessions (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT NOT NULL,
+  test_number INT NOT NULL,
+  session_number INT,
+  total_questions INT DEFAULT 20,
+  questions_completed INT DEFAULT 0,
+  status ENUM('in_progress', 'completed') DEFAULT 'in_progress',
+  started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  completed_at TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  INDEX (student_id, test_number),
+  INDEX (status),
+  CHECK (test_number IN (1, 2))
+);
+
+-- Assessment Questions
+CREATE TABLE assessment_questions (
+  id BIGSERIAL PRIMARY KEY,
+  assessment_session_id BIGINT NOT NULL,
+  question_number INT NOT NULL,
+  question_type VARCHAR(50) NOT NULL,
+  question_text TEXT NOT NULL,
+  audio_url VARCHAR(500),
+  options JSON,
+  correct_answer VARCHAR(255),
+  student_answer VARCHAR(255),
+  is_correct BOOLEAN,
+  confidence_score DECIMAL(3,2),
+  mistakes JSON,
+  answered_at TIMESTAMP,
+  FOREIGN KEY (assessment_session_id) REFERENCES assessment_sessions(id),
+  INDEX (assessment_session_id)
+);
+
+-- Assessment Results
+CREATE TABLE assessment_results (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT NOT NULL,
+  test_1_score DECIMAL(3,2),
+  test_2_score DECIMAL(3,2),
+  combined_score DECIMAL(3,2),
+  dyslexia_level ENUM('normal', 'low_level', 'mid_level', 'high_level'),
+  is_initial BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  INDEX (student_id),
+  INDEX (dyslexia_level)
+);
+
+-- Parent Feedback
+CREATE TABLE parent_feedback (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT NOT NULL,
+  parent_id BIGINT NOT NULL,
+  week_number INT NOT NULL,
+  overall_trend ENUM('improving', 'same', 'declining') NOT NULL,
+  reading_status ENUM('improved', 'same', 'worse') NOT NULL,
+  writing_status ENUM('improved', 'same', 'worse') NOT NULL,
+  recognition_status ENUM('improved', 'same', 'worse') NOT NULL,
+  time_spent_minutes INT,
+  parent_comments TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  FOREIGN KEY (parent_id) REFERENCES parents(id),
+  INDEX (student_id, week_number),
+  INDEX (created_at)
+);
+
+-- Progress Trends
+CREATE TABLE progress_trends (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT NOT NULL,
+  week_number INT NOT NULL,
+  ai_status ENUM('green', 'yellow', 'red') NOT NULL,
+  confidence_score DECIMAL(3,2),
+  reason_text TEXT,
+  flagged_concerns JSON,
+  suggested_actions JSON,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  INDEX (student_id, week_number),
+  INDEX (ai_status)
+);
+
+-- Teacher Notes
+CREATE TABLE teacher_notes (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT NOT NULL,
+  teacher_id BIGINT NOT NULL,
+  week_number INT NOT NULL,
+  intervention_type VARCHAR(50),
+  notes TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  FOREIGN KEY (teacher_id) REFERENCES teachers(id),
+  INDEX (student_id, week_number),
+  INDEX (created_at)
+);
+
+-- Activity Library
+CREATE TABLE activity_library (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  objective TEXT NOT NULL,
+  instructions TEXT NOT NULL,
+  expected_outcomes TEXT,
+  materials_needed TEXT,
+  duration_minutes INT,
+  dyslexia_level ENUM('low_level', 'mid_level', 'high_level'),
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (dyslexia_level),
+  INDEX (is_active)
+);
+
+-- Assigned Activities
+CREATE TABLE assigned_activities (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT NOT NULL,
+  teacher_id BIGINT NOT NULL,
+  activity_id BIGINT NOT NULL,
+  assigned_date DATE DEFAULT CURRENT_DATE,
+  status ENUM('not_started', 'in_progress', 'completed') DEFAULT 'not_started',
+  completion_date DATE,
+  parent_feedback TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  FOREIGN KEY (teacher_id) REFERENCES teachers(id),
+  FOREIGN KEY (activity_id) REFERENCES activity_library(id),
+  INDEX (student_id),
+  INDEX (status),
+  INDEX (teacher_id)
+);
+
+-- Reports
+CREATE TABLE reports (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT NOT NULL,
+  generated_by_user_id BIGINT,
+  report_type ENUM('weekly', 'monthly'),
+  for_role ENUM('teacher', 'parent'),
+  data_start_date DATE NOT NULL,
+  data_end_date DATE NOT NULL,
+  report_content JSON,
+  pdf_url VARCHAR(500),
+  generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  FOREIGN KEY (generated_by_user_id) REFERENCES users(id),
+  INDEX (student_id, report_type),
+  INDEX (generated_at)
+);
+
+-- Learning Activity Logs
+CREATE TABLE learning_activity_logs (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT NOT NULL,
+  activity_type VARCHAR(50),
+  duration_seconds INT,
+  accuracy_percent DECIMAL(5,2),
+  mistakes_count INT,
+  mistakes_details JSON,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  INDEX (student_id, created_at)
+);
+
+-- Sessions
+CREATE TABLE sessions (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  token VARCHAR(500) UNIQUE,
+  refresh_token VARCHAR(500) UNIQUE,
+  ip_address VARCHAR(50),
+  user_agent TEXT,
+  expires_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  INDEX (user_id),
+  INDEX (token),
+  INDEX (expires_at)
+);
+
+DETAILED CURRICULUM SPECIFICATIONS
+Low-Level Dyslexia (8-12 Weeks)
+Goal: Strengthen weak areas without labeling or slowing academic progress
+Weekly Breakdown:
+Weeks 1-2: Sensory Access Layer
+
+Minimum 2 sensory modes per concept
+Activities:
+
+Multi-sensory letter introduction (visual, audio, kinesthetic)
+Color-coded letter-sound flashcards
+Movement-based letter learning (dancing letters)
+Sound-matching songs
+Tactile letter tracing
+
+
+
+Weeks 3-4: Recognition Layer
+
+Recognition before recall emphasis
+Activities:
+
+Letter matching games (find the same letter)
+Spot-the-difference exercises
+Word-picture pairing games
+Visual discrimination drills
+
+
+
+Weeks 5-6: Processing Layer
+
+Active work with concepts
+Activities:
+
+Syllable breaking exercises
+Word sequencing puzzles
+Simple reasoning tasks
+Sorting by pattern
+
+
+
+Weeks 7-8: Expression & Transfer
+
+Choice-based responses
+Activities:
+
+Choice between speaking, drawing, or writing
+Real-world letter finding (household objects)
+Small group sharing
+Peer recognition
+
+
+
+Mid-Level Dyslexia (12-16 Weeks)
+Goal: Reduce cognitive load while preserving creativity
+Weeks 1-3: Sensory Access (Intensive)
+
+Minimum 3 sensory paths
+Text NEVER primary input
+Activities:
+
+Audio story introduction
+Physical manipulatives (blocks, tiles)
+Movement-based learning (acting out words)
+Object-based symbol recognition
+NO pure reading activities
+
+
+
+Weeks 4-7: Recognition (Varied & Paced)
+
+Multiple recognition formats
+NO time pressure
+Activities:
+
+Flashcard games (not text-first)
+Role-play scenarios
+Rhythm and pattern matching
+Gentle, repeated exposure
+
+
+
+Weeks 8-11: Processing (Chunked)
+
+Micro-chunks (3-5 min per activity)
+NO long explanations by system
+Activities:
+
+Step-by-step discovery activities
+Pattern finding via visual logic
+Hands-on problem solving
+Concept simulation
+
+
+
+Weeks 12-16: Expression & Transfer
+
+Writing is OPTIONAL, never primary
+Activities:
+
+Voice-based answers
+Drawing explanations
+Building/modeling concepts
+Real-life household activities
+Emotional reflection
+
+
+
+High-Level Dyslexia (16-20 Weeks)
+Goal: Build learning identity first, academics second
+Weeks 1-4: Sensory Access (Experience-First)
+
+Learning starts with experience, NOT symbols
+Activities:
+
+Touch-based explorations
+Sound immersion activities
+Movement and dance learning
+Storytelling and narration
+Object manipulation
+Text introduced ONLY after understanding
+
+
+
+Weeks 5-8: Recognition (Patient & Repeated)
+
+NO time pressure
+NO forced mastery
+Activities:
+
+Repeated gentle exposure
+Play-based recognition
+Natural learning pace
+Frequent repetition of activities
+
+
+
+Weeks 9-12: Processing (Experience-Based)
+
+Concept must be experienced, never explained
+Activities:
+
+Simulations and role-play
+Real-world situations
+Hands-on manipulatives
+Acting out concepts
+Never verbal explanation
+
+
+
+Weeks 13-16: Expression (Identity-Safe)
+
+Student chooses ONE comfortable mode
+Activities:
+
+Speech-based answers
+Artistic expression
+Music-based learning
+Physical actions/movements
+Writing is NEVER mandatory
+
+
+
+Weeks 17-20: Transfer (Life Skills)
+
+Learning improves daily functioning
+Activities:
+
+Communication skills practice
+Navigation exercises
+Problem-solving in real contexts
+Social interaction practice
+Practical life skills
+
+
+
+
+SPEECH MODULE DETAILED SPECIFICATIONS
+TTS Implementation Details
+Voice Configuration:
+javascript{
+  provider: 'Google Cloud',
+  language: 'en-IN',  // Indian English
+  gender: 'male' or 'female',
+  speed: 0.8,  // Slower for clarity
+  pitch: 0,    // Natural
+  volumeGainDb: 16.0
+}
+Elements to Speak:
+
+All buttons: "Start Learning", "Record", "Submit"
+All labels: "Student Name", "Learning Progress"
+All instructions: "Click to hear the word"
+All navigation: "Previous question", "Next question"
+Test questions: Full question text + options
+Feedback messages: Success/encouragement messages
+Error messages: Clear explanation of error
+
+STT Implementation Details
+Speech Recognition Configuration:
+javascript{
+  provider: 'Google Cloud Speech-to-Text',
+  language: 'en-IN',
+  interimResults: true,
+  maxAlternatives: 1,
+  audioConfig: {
+    encoding: 'LINEAR16',
+    sampleRateHertz: 16000,
+    languageCode: 'en-IN'
+  }
+}
+Recording Validation:
+
+Minimum duration: 0.5 seconds
+Maximum duration: 30 seconds
+Noise detection and filtering
+Auto-stop on natural speech end
+Manual stop button available
+
+
+TESTING & QUALITY ASSURANCE
+Test Cases (Examples)
+Authentication:
+
+Email/Password registration with validation
+Duplicate email rejection
+Weak password rejection
+Google OAuth flow
+Login with invalid credentials
+Password reset workflow
+Session timeout
+
+Assessment:
+
+Question display and audio playback
+Speech recording and transcription
+Answer comparison and scoring
+Mistake logging
+Test 1 to Test 2 flow
+Final score calculation
+Dyslexia level classification
+Result persistence
+
+Weekly Feedback:
+
+Parent feedback form submission
+Feedback validation
+Weekly processing automation
+Status calculation (green/yellow/red)
+Teacher dashboard priority ranking
+Notification sending
+
+Report Generation:
+
+Weekly report generation
+Monthly report generation
+PDF output creation
+Data accuracy verification
+AI prompt execution
+Report persistence
+
+Dashboards:
+
+Teacher dashboard data display
+Student list loading and filtering
+Parent dashboard child data display
+Student dashboard badge earning
+Responsive design on mobile
+
+Performance Benchmarks
+
+API response time: < 200ms (p95)
+Page load time: < 2s
+Report generation: < 5s
+Speech transcription: < 3s
+Database query: < 100ms
+Concurrent users: 1000+
+
+Security Testing
+
+SQL injection prevention
+XSS protection
+CSRF tokens
+Authentication token validation
+Rate limiting on sensitive endpoints
+Data encryption in transit (HTTPS)
+Database encryption at rest
+Access control enforcement
+
+
+DEPLOYMENT & ROLLOUT
+Deployment Phases
+Phase 1: Infrastructure Setup
+
+ Set up cloud infrastructure (AWS/GCP/Azure)
+ Configure databases (PostgreSQL, Redis)
+ Set up CI/CD pipelines
+ Configure monitoring and logging
+ Set up backup and disaster recovery
+
+Phase 2: MVP Deployment
+
+ Deploy frontend to CDN
+ Deploy backend services
+ Configure SSL/HTTPS
+ Set up domain and DNS
+ Configure email service
+ Test all integrations
+
+Phase 3: Beta Testing
+
+ Internal testing with select schools
+ Feedback collection
+ Bug fixes and refinement
+ Performance optimization
+ Security audit
+
+Phase 4: Public Launch
+
+ Soft launch to 2-3 organizations
+ Monitor system performance
+ Gradual rollout to more organizations
+ Scale infrastructure as needed
+
+DevOps Requirements
+Infrastructure:
+
+Docker containers for all services
+Kubernetes for orchestration
+Load balancing across services
+Auto-scaling policies
+Multi-region setup (future)
+
+Monitoring:
+
+Application Performance Monitoring (New Relic, DataDog)
+Error tracking (Sentry)
+Log aggregation (ELK stack)
+Uptime monitoring
+Alert systems
+
+Backup & Recovery:
+
+Daily database backups
+Backup retention: 30 days minimum
+Disaster recovery plan
+RTO: 1 hour
+RPO: 1 hour
+
+
+COMPLIANCE & SECURITY
+Data Privacy (GDPR/India DPA)
+
+User data encryption at rest and in transit
+Right to be forgotten implementation
+Data access logs
+Third-party consent management
+Privacy policy and terms of service
+Parental consent for children (< 18)
+
+Educational Standards
+
+WCAG 2.1 AA accessibility compliance
+Dyslexia-friendly design principles
+Evidence-based curriculum alignment
+Assessment validity
+Regular curriculum audits
+
+Security Measures
+
+OWASP Top 10 compliance
+Regular security audits
+Penetration testing
+Code security scanning
+Dependency vulnerability checks
+Admin activity logging
+
+
+SUCCESS METRICS & KPIs
+User Engagement Metrics
+
+Daily Active Users (DAU)
+Weekly Active Users (WAU)
+Student test completion rate
+Parent weekly feedback submission rate (target: > 80%)
+Teacher daily login rate
+
+Learning Outcomes
+
+Average student progress improvement (baseline: month 1)
+Dyslexia level improvement rate (target: 30% improve in 3 months)
+Test accuracy improvement trajectory
+Mistake reduction rate per category
+
+System Performance
+
+System uptime (target: 99.5%)
+Average API response time (target: < 200ms)
+Report generation success rate (target: 99.8%)
+Speech transcription accuracy (target: > 90%)
+
+Stakeholder Satisfaction
+
+Teacher Net Promoter Score (NPS) target: > 50
+Parent satisfaction survey (target: 4.5/5 avg)
+Organization admin satisfaction (target: 4.5/5 avg)
+
+Business Metrics
+
+Organization sign-ups
+Teacher onboarding rate
+Student enrollment rate
+Churn rate (target: < 5% monthly)
+Feature adoption rate
+
+
+GLOSSARY
+Dyslexia Level:
+
+NORMAL: No significant dyslexia detected (score > 0.8)
+LOW_LEVEL: Mild difficulty (score 0.7-0.8)
+MID_LEVEL: Moderate difficulty (score 0.5-0.7)
+HIGH_LEVEL: Severe difficulty (score < 0.5)
+
+Feedback Status:
+
+🟢 GREEN: Stable improvement (trend score > 0.7)
+🟡 YELLOW: Stagnant (trend score 0.4-0.7)
+🔴 RED: Regression/needs attention (trend score < 0.4)
+
+AI Status: Auto-generated weekly status indicating student progress level
+Trend Score: Numeric value (0-1) calculated from parent feedback and in-app metrics
+
+IMPLEMENTATION TIMELINE
+Month 1: Planning & Design
+
+Finalize technical architecture
+Design database schema
+Create UI/UX prototypes
+Set up development environment
+
+Month 2-3: Core Development
+
+User authentication system
+Organization approval workflow
+Teacher, Parent, Student dashboards
+Database implementation
+
+Month 4: Assessment & Speech
+
+Dyslexia screening module
+Speech-to-Text integration
+Text-to-Speech integration
+Assessment scoring logic
+
+Month 5: Analytics & Reports
+
+AI report generation
+Weekly feedback loop automation
+Teacher priority system
+Progress analytics
+
+Month 6: Testing & Refinement
+
+Comprehensive testing
+Bug fixes
+Performance optimization
+Security audit
+
+Month 7: Beta & Launch Prep
+
+Beta testing with select schools
+Final refinements
+Documentation
+Training materials
+
+Month 8: Public Launch
+
+Soft launch
+Gradual rollout
+Customer support setup
+Monitoring
+
+
+APPENDICES
+Appendix A: Assessment Question Examples
+Letter Differentiation (Session 1):
+
+"Are T and Q the same letter?"
+"Are M and W the same letter?"
+"Are B and D the same letter?"
+
+Letter Sound Recognition (Session 2):
+
+Audio: "/b/" sound plays
+Options: [B] [D] [P] [T]
+
+Word Sound Recognition (Session 3):
+
+Audio: "/apple/" spoken
+Options: [Apple] [Orange] [Banana] [Grape]
+
+Object Identification (Session 4):
+
+Image: 🍎 shown
+Options: [Apple] [Orange] [Fruit] [Red]
+
+Letter Typing from Sound (Session 6):
+
+Audio: "/c/" sound plays
+Student types the letter heard
+
+
+DOCUMENT SIGN-OFF
+Prepared By: Product Team
+Reviewed By: Engineering Lead, Design Lead, UX Lead
+Approved By: Product Manager, CEO
+Date: January 2026
+Version: 1.0 Final
+
+REVISION HISTORY
+VersionDateChanges1.0Jan 2026Initial PRD document
+
+END OF PRD DOCUMENT
+This comprehensive PRD provides developers with all specifications needed to build DyslexiaLearn. Refer to this document throughout development for requirements clarity and design decisions.
+

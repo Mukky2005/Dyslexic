@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div style="min-height: 100vh; display: flex; flex-direction: column;">
+        <!-- Simple Header -->
+        <nav class="navbar" style="padding: 1rem var(--spacing-md);">
+            <div class="container">
+                <a href="index.html" class="brand">
+                    <i class="fas fa-book-open"></i> BrightBud
+                </a>
+                <a href="register.html" class="btn btn-link" style="float: right;">Join Us</a>
+            </div>
+        </nav>
+
+        <div class="flex items-center justify-center" style="flex: 1; background-color: var(--bg-primary);">
+            <div style="width: 100%; max-width: 400px; padding: var(--spacing-md);">
+
+                <div class="text-center mb-3">
+                    <h2>Welcome back</h2>
+                    <p>Enter your email to sign in to your account</p>
+                </div>
+
+                <div id="error-alert" class="badge badge-high w-full mb-2"
+                    style="display: none; padding: 1rem; text-align: center;"></div>
+
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="name@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <div class="flex justify-between items-center mb-2" style="font-size: 0.9rem;">
+                        <!-- Hidden checkbox logic if needed, but keeping visual clean as per design -->
+                        <a href="#" class="btn-link">Forgot your password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full mb-2">Sign In with Email</button>
+
+                    <div class="text-center mb-2" style="position: relative; margin: 1.5rem 0;">
+                        <span
+                            style="background: white; padding: 0 10px; color: var(--text-secondary); font-size: 0.8rem; position: relative; z-index: 1;">OR
+                            CONTINUE WITH</span>
+                        <div
+                            style="position: absolute; top: 50%; left: 0; right: 0; border-top: 1px solid var(--border-color); z-index: 0;">
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-outline btn-full">
+                        <i class="fab fa-google"></i> Google
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <p>Don't have an account? <a href="role-selection.html"
+                            style="color: var(--text-primary); text-decoration: underline;">Sign up</a></p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorAlert = document.getElementById('error-alert');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            // Reset error
+            errorAlert.style.display = 'none';
+            errorAlert.textContent = '';
+            const originalBtnText = submitBtn.innerText;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = 'Signing In...';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    sessionStorage.setItem('authToken', data.token);
+                    sessionStorage.setItem('user', JSON.stringify(data.user));
+                    if (data.teacherProfile) sessionStorage.setItem('teacherProfile', JSON.stringify(data.teacherProfile));
+                    if (data.studentProfile) sessionStorage.setItem('studentProfile', JSON.stringify(data.studentProfile));
+                    if (data.parentProfile) sessionStorage.setItem('parentProfile', JSON.stringify(data.parentProfile));
+
+                    const role = data.user.role ? data.user.role.toUpperCase() : '';
+                    if (role === 'TEACHER') {
+                        window.location.href = 'teacher-dashboard.html';
+                    } else if (role === 'STUDENT') {
+                        window.location.href = 'student-dashboard.html';
+                    } else if (role === 'PARENT') {
+                        window.location.href = 'parent-dashboard.html';
+                    } else {
+                        console.warn('Unknown role:', role);
+                        window.location.href = 'index.html';
+                    }
+                } else {
+                    throw new Error(data.message || 'Login failed');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                errorAlert.textContent = error.message || 'Unable to connect to server.';
+                errorAlert.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.innerText = originalBtnText;
+            }
+        });
+    </script>
+</body>
+
+</html>

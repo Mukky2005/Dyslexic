@@ -6,486 +6,282 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Dashboard - BrightBud</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="speech-styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .dashboard-container {
-            min-height: 100vh;
-            background: var(--bg-primary);
+        .dashboard-header {
+            background-color: white;
+            padding: var(--spacing-xl) 0;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
         }
 
-        .dashboard-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        .main-container {
+            max-width: 1000px;
+            /* Focus view */
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        .focus-card {
+            background: black;
             color: white;
+            border-radius: var(--radius-lg);
             padding: var(--spacing-xl);
             text-align: center;
+            margin-bottom: var(--spacing-xl);
+            box-shadow: var(--shadow-lg);
         }
 
-        .greeting {
-            font-size: 32px;
-            margin-bottom: var(--spacing-sm);
+        .focus-card h2 {
+            color: white;
+            margin-bottom: 1rem;
         }
 
-        .learning-mode-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: var(--spacing-xs);
-            background: rgba(255, 255, 255, 0.2);
-            padding: var(--spacing-sm) var(--spacing-md);
-            border-radius: var(--radius-lg);
-            font-size: 16px;
-            backdrop-filter: blur(10px);
-        }
-
-        .dashboard-content {
-            padding: var(--spacing-xl);
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .today-focus {
-            background: white;
-            border-radius: var(--radius-lg);
-            padding: var(--spacing-xl);
-            margin-bottom: var(--spacing-lg);
-            box-shadow: var(--shadow-md);
-        }
-
-        .focus-header {
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-md);
-            margin-bottom: var(--spacing-md);
+        .focus-card p {
+            color: #ccc;
+            font-size: 1.2rem;
         }
 
         .focus-icon {
-            width: 64px;
-            height: 64px;
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            font-size: 4rem;
+            margin-bottom: 1rem;
             color: white;
-            font-size: 32px;
         }
 
-        .activity-grid {
+        /* Large Tappable Cards */
+        .activity-grid-large {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: var(--spacing-lg);
-            margin-top: var(--spacing-lg);
         }
 
         .activity-card {
             background: white;
+            border: 2px solid var(--border-color);
             border-radius: var(--radius-lg);
-            padding: var(--spacing-lg);
-            box-shadow: var(--shadow-sm);
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-
-        .activity-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .activity-icon {
-            width: 48px;
-            height: 48px;
-            background: var(--bg-primary);
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            margin-bottom: var(--spacing-md);
-        }
-
-        .progress-ring {
-            width: 120px;
-            height: 120px;
-            margin: var(--spacing-lg) auto;
-            position: relative;
-        }
-
-        .progress-ring svg {
-            transform: rotate(-90deg);
-        }
-
-        .progress-ring-circle {
-            fill: none;
-            stroke: #E0E6ED;
-            stroke-width: 8;
-        }
-
-        .progress-ring-progress {
-            fill: none;
-            stroke: url(#gradient);
-            stroke-width: 8;
-            stroke-linecap: round;
-            transition: stroke-dashoffset 1s ease;
-        }
-
-        .progress-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 24px;
-            font-weight: 600;
-            color: var(--accent-primary);
-        }
-
-        .streak-card {
-            background: linear-gradient(135deg, #FFD700, #FFA500);
-            color: white;
-            border-radius: var(--radius-lg);
-            padding: var(--spacing-lg);
+            padding: var(--spacing-xl);
             text-align: center;
-        }
-
-        .streak-number {
-            font-size: 48px;
-            font-weight: bold;
-            margin: var(--spacing-sm) 0;
-        }
-
-        .support-tools-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: white;
-            padding: var(--spacing-md);
-            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
-            display: flex;
-            justify-content: center;
-            gap: var(--spacing-md);
-            z-index: 100;
-        }
-
-        .tool-btn {
+            cursor: pointer;
+            transition: all 0.2s;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            padding: var(--spacing-sm);
+            justify-content: center;
+            aspect-ratio: 1/1;
+        }
+
+        .activity-card:hover {
+            border-color: black;
+            box-shadow: var(--shadow-md);
+            transform: scale(1.02);
+        }
+
+        .activity-card i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            color: black;
+        }
+
+        .activity-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Stats */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .mini-stat {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-weight: 600;
+        }
+
+        /* Bottom Bar */
+        .tools-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: black;
+            border-radius: var(--radius-full);
+            padding: 0.5rem 1.5rem;
+            display: flex;
+            gap: 2rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+        }
+
+        .tool-btn {
             background: none;
             border: none;
-            color: var(--accent-primary);
+            color: white;
+            font-size: 1.5rem;
             cursor: pointer;
-            transition: all 0.3s ease;
-            border-radius: var(--radius-sm);
+            padding: 0.5rem;
+            transition: transform 0.2s;
         }
 
         .tool-btn:hover {
-            background: var(--bg-primary);
-        }
-
-        .tool-btn i {
-            font-size: 24px;
-        }
-
-        .tool-btn span {
-            font-size: 12px;
-            font-weight: 500;
+            transform: scale(1.2);
         }
     </style>
 </head>
 
-<body>
+<body style="padding-bottom: 100px;"> <!-- Space for tool bar -->
+
     <nav class="navbar">
-        <a href="index.html" class="navbar-brand">
-            <i class="fas fa-seedling"></i> BrightBud
-        </a>
-        <button class="navbar-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">
-            <i class="fas fa-bars"></i>
-        </button>
-        <div class="navbar-links" id="navbarLinks">
-            <a href="student-dashboard.html" class="nav-link">Dashboard</a>
-            <a href="screening.html" class="nav-link">Assessment</a>
-            <button class="user-profile" onclick="logout()">
-                <i class="fas fa-user-circle"></i> <span id="navUserName">Student</span>
+        <div class="container navbar-container">
+            <a href="#" class="brand">
+                <i class="fas fa-seedling"></i> BrightBud
+            </a>
+            <button class="btn btn-outline btn-sm" onclick="logout()">
+                Sign Out
             </button>
         </div>
     </nav>
-    <div class="dashboard-container">
-        <!-- Header -->
-        <div class="dashboard-header">
-            <h1 class="greeting" id="greeting">Welcome back!</h1>
-            <div class="learning-mode-badge" id="learningMode">
-                <i class="fas fa-headphones"></i>
-                <span>Audio-First Learning</span>
+
+    <header class="dashboard-header">
+        <h1 id="greeting">Welcome Back!</h1>
+        <div class="mini-stat" style="display: inline-flex; margin-top: 1rem;">
+            <i class="fas fa-headphones"></i> <span id="trackName">Audio Learning Mode</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="mini-stat">
+                <i class="fas fa-fire"></i> <span>7 Day Streak</span>
+            </div>
+            <div class="mini-stat">
+                <i class="fas fa-star"></i> <span>Level 3</span>
             </div>
         </div>
 
-        <!-- Main Content -->
-        <div class="dashboard-content">
-            <!-- Today's Focus -->
-            <div class="today-focus">
-                <div class="focus-header">
-                    <div class="focus-icon">
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <div>
-                        <h2>Today's Focus</h2>
-                        <p style="color: var(--text-secondary);">Let's work on phonetic reading</p>
-                    </div>
-                </div>
-                <button class="btn btn-primary btn-large" onclick="startLesson()">
-                    <i class="fas fa-play"></i>
-                    Start Today's Lesson
-                </button>
-            </div>
-
-            <!-- Activity Grid -->
-            <div class="activity-grid">
-                <!-- Progress Card -->
-                <div class="card">
-                    <h3>Your Progress</h3>
-                    <div class="progress-ring">
-                        <svg width="120" height="120">
-                            <defs>
-                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#4A90E2;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#50C878;stop-opacity:1" />
-                                </linearGradient>
-                            </defs>
-                            <circle class="progress-ring-circle" cx="60" cy="60" r="52"></circle>
-                            <circle class="progress-ring-progress" cx="60" cy="60" r="52" stroke-dasharray="326.73"
-                                stroke-dashoffset="163.36"></circle>
-                        </svg>
-                        <div class="progress-text">50%</div>
-                    </div>
-                    <p class="text-center" style="color: var(--text-secondary);">
-                        You're halfway through this week's goals!
-                    </p>
-                </div>
-
-                <!-- Streak Card -->
-                <div class="streak-card">
-                    <i class="fas fa-fire" style="font-size: 32px;"></i>
-                    <div class="streak-number">7</div>
-                    <h3 style="color: white;">Day Streak!</h3>
-                    <p style="opacity: 0.9;">Keep up the amazing work!</p>
-                </div>
-
-                <!-- Practice Activities -->
-                <div class="activity-card" onclick="openActivity('reading')">
-                    <div class="activity-icon" style="color: var(--accent-primary);">
-                        <i class="fas fa-book-open"></i>
-                    </div>
-                    <h3>Reading Practice</h3>
-                    <p style="color: var(--text-secondary);">
-                        Practice reading with audio support
-                    </p>
-                    <div class="badge badge-info" style="margin-top: var(--spacing-sm);">
-                        3 new exercises
-                    </div>
-                </div>
-
-                <div class="activity-card" onclick="openActivity('spelling')">
-                    <div class="activity-icon" style="color: var(--accent-secondary);">
-                        <i class="fas fa-pencil-alt"></i>
-                    </div>
-                    <h3>Spelling Games</h3>
-                    <p style="color: var(--text-secondary);">
-                        Fun spelling activities
-                    </p>
-                    <div class="badge badge-success" style="margin-top: var(--spacing-sm);">
-                        5 available
-                    </div>
-                </div>
-
-                <div class="activity-card" onclick="openActivity('listening')">
-                    <div class="activity-icon" style="color: #F5A623;">
-                        <i class="fas fa-headphones"></i>
-                    </div>
-                    <h3>Listening Exercises</h3>
-                    <p style="color: var(--text-secondary);">
-                        Audio comprehension activities
-                    </p>
-                    <div class="badge badge-warning" style="margin-top: var(--spacing-sm);">
-                        2 recommended
-                    </div>
-                </div>
-
-                <div class="activity-card" onclick="openActivity('memory')">
-                    <div class="activity-icon" style="color: #9B59B6;">
-                        <i class="fas fa-brain"></i>
-                    </div>
-                    <h3>Memory Games</h3>
-                    <p style="color: var(--text-secondary);">
-                        Build your memory skills
-                    </p>
-                    <div class="badge badge-info" style="margin-top: var(--spacing-sm);">
-                        4 games
-                    </div>
-                </div>
-            </div>
+        <!-- Today's Focus -->
+        <div class="focus-card hover-speak" onclick="startLesson()">
+            <i class="fas fa-play-circle focus-icon"></i>
+            <h2>Today's Mission</h2>
+            <p>Phonetic Reading Practice</p>
+            <button class="btn btn-outline"
+                style="margin-top: 1.5rem; background: transparent; color: white; border-color: white;">Start
+                Now</button>
         </div>
 
-        <!-- Support Tools Bar -->
-        <div class="support-tools-bar">
-            <button class="tool-btn" onclick="toggleAudio()">
-                <i class="fas fa-volume-up"></i>
-                <span>Audio</span>
-            </button>
-            <button class="tool-btn" onclick="toggleHighlight()">
-                <i class="fas fa-highlighter"></i>
-                <span>Highlight</span>
-            </button>
-            <button class="tool-btn" onclick="openHelp()">
-                <i class="fas fa-question-circle"></i>
-                <span>Help</span>
-            </button>
-            <button class="tool-btn" onclick="openSettings()">
-                <i class="fas fa-cog"></i>
-                <span>Settings</span>
-            </button>
+        <!-- Grid -->
+        <div class="activity-grid-large">
+            <div class="activity-card hover-speak" onclick="openActivity('reading')">
+                <i class="fas fa-book-open"></i>
+                <h3>Reading</h3>
+            </div>
+            <div class="activity-card hover-speak" onclick="openActivity('games')">
+                <i class="fas fa-gamepad"></i>
+                <h3>Games</h3>
+            </div>
+            <div class="activity-card hover-speak" onclick="openActivity('stories')">
+                <i class="fas fa-microphone-alt"></i>
+                <h3>Stories</h3>
+            </div>
         </div>
     </div>
 
+    <!-- Tools -->
+    <div class="tools-bar">
+        <button class="tool-btn" onclick="toggleAudio()"><i class="fas fa-volume-up"></i></button>
+        <button class="tool-btn" onclick="toggleSize()"><i class="fas fa-text-height"></i></button>
+        <button class="tool-btn" onclick="help()"><i class="fas fa-question"></i></button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="speech-service.js"></script>
     <script>
-        function toggleMenu() {
-            document.getElementById('navbarLinks').classList.toggle('active');
-        }
-
-        // Localized Strings
-        const strings = {
-            en: {
-                greeting: {
-                    morning: 'Good morning',
-                    afternoon: 'Good afternoon',
-                    evening: 'Good evening'
-                },
-                focus: "Today's Focus",
-                focusSubtitle: "Let's work on phonetic reading",
-                start: "Start Today's Lesson",
-                progress: "Your Progress",
-                progressSubtitle: "You're halfway through this week's goals!",
-                streak: "Day Streak!",
-                streakSubtitle: "Keep up the amazing work!",
-                reading: "Reading Practice",
-                spelling: "Spelling Games",
-                listening: "Listening Exercises",
-                memory: "Memory Games"
-            },
-            ta: {
-                greeting: {
-                    morning: 'காலை வணக்கம்',
-                    afternoon: 'மதிய வணக்கம்',
-                    evening: 'மாலை வணக்கம்'
-                },
-                focus: "இன்றைய கவனம்",
-                focusSubtitle: "ஒலியியல் வாசிப்பை மேம்படுத்துவோம்",
-                start: "பாடத்தைத் தொடங்குங்கள்",
-                progress: "உங்கள் முன்னேற்றம்",
-                progressSubtitle: "இந்த வார இலக்குகளில் பாதியைக் கடந்துவிட்டீர்கள்!",
-                streak: "தொடர் வெற்றி!",
-                streakSubtitle: "சிறப்பாகச் செயல்படுகிறீர்கள்!",
-                reading: "வாசிப்பு பயிற்சி",
-                spelling: "எழுத்து விளையாட்டுகள்",
-                listening: "கேட்டல் பயிற்சிகள்",
-                memory: "நினைவாற்றல் விளையாட்டுகள்"
-            }
-        };
-
-        // Load student profile
-        window.addEventListener('DOMContentLoaded', async function () {
+        // Init logic
+        window.addEventListener('DOMContentLoaded', () => {
             const profile = JSON.parse(sessionStorage.getItem('studentProfile') || '{}');
-            const localResults = JSON.parse(sessionStorage.getItem('screeningResults') || '{}');
-            const user = JSON.parse(sessionStorage.getItem('user'));
-            const token = sessionStorage.getItem('authToken');
+            if (profile.name) {
+                document.getElementById('greeting').innerText = `Hi, ${profile.name}!`;
+            } else {
+                document.getElementById('greeting').innerText = `Hi there!`;
+            }
 
-            let results = localResults;
-
-            // Fetch latest results from backend if logged in
-            if (user && token) {
-                try {
-                    const response = await fetch(`http://localhost:8080/api/screening/results/${user.id}`, {
-                        headers: { 'Authorization': `Bearer ${token}` }
+            // TTS Setup
+            if (typeof speechService !== 'undefined') {
+                document.querySelectorAll('.hover-speak').forEach(el => {
+                    el.addEventListener('mouseenter', () => {
+                        const text = el.innerText;
+                        speechService.speak(text);
+                        el.style.borderColor = 'black'; // visual feedback
                     });
-                    if (response.ok) {
-                        const data = await response.json();
-                        if (data) results = data;
-                    }
-                } catch (e) {
-                    console.error("Failed to fetch results", e);
-                }
-            }
-
-            // Determine Language
-            const lang = profile.language === 'ta' ? 'ta' : 'en';
-            const txt = strings[lang];
-
-            // Update greeting
-            const greeting = document.getElementById('greeting');
-            const hour = new Date().getHours();
-            let timeGreeting = txt.greeting.morning;
-            if (hour >= 12 && hour < 17) timeGreeting = txt.greeting.afternoon;
-            else if (hour >= 17) timeGreeting = txt.greeting.evening;
-
-            greeting.textContent = `${timeGreeting}, ${profile.name || 'Student'}!`;
-
-            // Update UI Text
-            document.querySelector('.focus-header h2').textContent = txt.focus;
-            document.querySelector('.focus-header p').textContent = txt.focusSubtitle;
-            document.querySelector('.today-focus button').innerHTML = `<i class="fas fa-play"></i> ${txt.start}`;
-
-            document.querySelector('.card h3').textContent = txt.progress;
-            document.querySelector('.card .text-center').textContent = txt.progressSubtitle;
-
-            document.querySelector('.streak-card h3').textContent = txt.streak;
-            document.querySelector('.streak-card p').textContent = txt.streakSubtitle;
-
-            // Update Activity Cards
-            const activityCards = document.querySelectorAll('.activity-card h3');
-            if (activityCards.length >= 4) {
-                activityCards[0].textContent = txt.reading;
-                activityCards[1].textContent = txt.spelling;
-                activityCards[2].textContent = txt.listening;
-                activityCards[3].textContent = txt.memory;
-            }
-
-            // Update learning mode
-            if (results && results.recommendedTrack) {
-                const modeElement = document.getElementById('learningMode');
-                const icon = results.recommendedTrack.includes('Audio') ? 'headphones' :
-                    results.recommendedTrack.includes('Visual') ? 'eye' : 'book';
-                modeElement.innerHTML = `
-                    <i class="fas fa-${icon}"></i>
-                    <span>${results.recommendedTrack}</span>
-                `;
+                    el.addEventListener('mouseleave', () => {
+                        speechService.stopSpeaking();
+                        el.style.borderColor = '#E5E7EB';
+                    });
+                });
             }
         });
 
         function startLesson() {
-            window.location.href = 'learning-session.html';
+            document.getElementById('languageModal').classList.add('active');
         }
 
+        function closeLanguageModal() {
+            document.getElementById('languageModal').classList.remove('active');
+        }
+
+        function selectLanguage(lang) {
+            if (lang === 'english') {
+                window.location.href = 'screening.html';
+            } else {
+                window.location.href = 'screening-tamil.html';
+            }
+        }
         function openActivity(type) {
-            sessionStorage.setItem('activityType', type);
+            alert('Opening ' + type);
+            // In real app, goes to specific activity
             window.location.href = 'learning-session.html';
         }
 
-        function toggleAudio() {
-            alert('Audio support activated! All text will be read aloud.');
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
         }
 
-        function toggleHighlight() {
-            alert('Text highlighting enabled!');
-        }
-
-        function openHelp() {
-            alert('Help: Click on any activity to start learning. Use the support tools at the bottom for assistance.');
-        }
-
-        function openSettings() {
-            alert('Settings: Adjust font size, colors, and audio preferences.');
-        }
+        // Mock Tools
+        function toggleAudio() { alert('Audio toggled'); }
+        function toggleSize() { document.body.style.fontSize = document.body.style.fontSize === '120%' ? '100%' : '120%'; }
+        function help() { alert('Click huge buttons to learn!'); }
     </script>
+    <!-- Language Selection Modal -->
+    <div id="languageModal" class="modal-overlay">
+        <div class="modal-container" style="max-width: 400px; text-align: center;">
+            <div class="flex justify-between items-center mb-3">
+                <h2 style="margin-bottom: 0;">Choose Language</h2>
+                <button onclick="closeLanguageModal()" class="btn btn-link"><i class="fas fa-times"></i></button>
+            </div>
+            <p class="mb-3">Select your preferred language for the screening test.</p>
+            <div class="grid grid-2" style="gap: 1rem;">
+                <button class="btn btn-outline w-full flex-col py-4" onclick="selectLanguage('english')">
+                    <i class="fas fa-font fa-2x mb-2"></i>
+                    <span>English</span>
+                </button>
+                <button class="btn btn-outline w-full flex-col py-4" onclick="selectLanguage('tamil')">
+                    <i class="fas fa-language fa-2x mb-2"></i>
+                    <span>தமிழ் (Tamil)</span>
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

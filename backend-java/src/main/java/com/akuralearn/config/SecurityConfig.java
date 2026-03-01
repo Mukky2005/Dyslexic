@@ -1,7 +1,6 @@
 package com.akuralearn.config;
 
 import com.akuralearn.security.JwtAuthenticationFilter;
-import com.akuralearn.security.OAuth2SuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,7 +22,7 @@ import java.util.List;
 
 /**
  * Spring Security Configuration for Spring Boot 4.x
- * Fixed version with proper imports and bean configuration
+ * Email/Password authentication only (Google OAuth removed)
  */
 @Configuration
 @EnableWebSecurity
@@ -33,7 +32,6 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final UserDetailsService userDetailsService;
-    private final OAuth2SuccessHandler oauth2SuccessHandler;
     private final PasswordEncoder passwordEncoder;
 
     @Bean
@@ -45,6 +43,10 @@ public class SecurityConfig {
                         // Public endpoints
                         .requestMatchers(
                                 "/api/auth/**",
+                                "/api/v1/auth/**",
+                                "/api/v1/organizations/collaboration-request",
+                                "/api/v1/organizations/public",
+                                "/api/v1/organizations/*/teachers/public",
                                 "/api/health",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
@@ -59,9 +61,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-                .oauth2Login(oauth2 -> oauth2
-                        .successHandler(oauth2SuccessHandler));
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
@@ -76,7 +76,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:3000"));
+        configuration.setAllowedOriginPatterns(List.of("*")); // Allow all for hackathon/dev
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);

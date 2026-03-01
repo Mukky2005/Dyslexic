@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path');
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Serve static files from the root directory
 app.use(express.static(__dirname));
@@ -17,17 +17,28 @@ app.get('*', (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`
+const startServer = (port) => {
+    const server = app.listen(port, () => {
+        console.log(`
 ╔═══════════════════════════════════════════════════════════╗
 ║                                                           ║
 ║                🎓 BrightBud Frontend Started 🎓           ║
 ║                                                           ║
-║  URL: http://localhost:3000                               ║
-║  Port: ${PORT}                                               ║
+║  URL: http://localhost:${port}                               ║
+║  Port: ${port}                                               ║
 ║                                                           ║
 ║  Connects to Backend: http://localhost:8080               ║
 ║                                                           ║
 ╚═══════════════════════════════════════════════════════════╝
     `);
-});
+    }).on('error', (err) => {
+        if (err.code === 'EADDRINUSE') {
+            console.log(`Port ${port} is busy, trying ${port + 1}...`);
+            startServer(port + 1);
+        } else {
+            console.error(err);
+        }
+    });
+};
+
+startServer(PORT);

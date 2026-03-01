@@ -36,8 +36,14 @@ public class User {
     @Column(nullable = false, length = 20)
     private UserRole role;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "full_name")
     private String name;
+
+    @Column(length = 20)
+    private String phone;
+
+    @Column(name = "profile_picture_url", length = 500)
+    private String profilePictureUrl;
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -64,6 +70,6 @@ public class User {
     private ParentProfile parentProfile;
 
     public enum UserRole {
-        STUDENT, TEACHER, PARENT
+        STUDENT, TEACHER, PARENT, ORG_ADMIN, PLATFORM_ADMIN
     }
 }

@@ -20,15 +20,20 @@ public class ParentProfile {
     private UUID id;
 
     @OneToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    @Column(length = 20)
-    private String phone;
-
-    @Column(name = "linked_ward_email")
-    private String linkedWardEmail;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "parent_role_type", length = 20)
+    private ParentRoleType parentRoleType;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    public enum ParentRoleType {
+        FATHER, MOTHER, GUARDIAN
+    }
 }

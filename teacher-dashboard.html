@@ -8,542 +8,726 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .teacher-dashboard {
+        .layout-wrapper {
+            display: flex;
             min-height: 100vh;
-            background: var(--bg-primary);
         }
 
-        .dashboard-nav {
+        .sidebar {
+            width: 250px;
+            border-right: 1px solid var(--border-color);
+            padding: var(--spacing-lg) var(--spacing-md);
+            display: flex;
+            flex-direction: column;
             background: white;
-            padding: var(--spacing-md) var(--spacing-lg);
-            box-shadow: var(--shadow-sm);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .nav-title {
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-md);
-        }
-
-        .nav-title h1 {
-            margin: 0;
-            font-size: 24px;
-        }
-
-        .dashboard-main {
-            padding: var(--spacing-xl);
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: var(--spacing-lg);
-            margin-bottom: var(--spacing-xl);
-        }
-
-        .stat-card {
-            background: white;
-            padding: var(--spacing-lg);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .stat-value {
-            font-size: 36px;
-            font-weight: bold;
-            color: var(--accent-primary);
-            margin: var(--spacing-sm) 0;
-        }
-
-        .stat-label {
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-
-        .stat-icon {
-            width: 48px;
-            height: 48px;
-            background: var(--bg-primary);
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            color: var(--accent-primary);
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .students-section {
-            background: white;
-            border-radius: var(--radius-lg);
-            padding: var(--spacing-xl);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .search-bar {
-            display: flex;
-            gap: var(--spacing-sm);
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .search-input {
-            flex: 1;
-            max-width: 400px;
-        }
-
-        .student-list {
-            display: grid;
-            gap: var(--spacing-md);
-        }
-
-        .student-card {
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-md);
-            padding: var(--spacing-md);
-            border: 2px solid var(--bg-primary);
-            border-radius: var(--radius-md);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .student-card:hover {
-            border-color: var(--accent-primary);
-            background: #F0F7FF;
-        }
-
-        .student-avatar {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 24px;
-            font-weight: bold;
-        }
-
-        .student-info {
-            flex: 1;
-        }
-
-        .student-name {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-
-        .student-meta {
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-
-        .student-indicators {
-            display: flex;
-            gap: var(--spacing-sm);
-        }
-
-        .indicator-badge {
-            padding: 4px 12px;
-            border-radius: var(--radius-sm);
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .indicator-high {
-            background: #E3F2FD;
-            color: #1565C0;
-        }
-
-        .indicator-moderate {
-            background: #FFF3E0;
-            color: #E65100;
-        }
-
-        .indicator-low {
-            background: #E8F5E9;
-            color: #2E7D32;
-        }
-
-        .student-actions {
-            display: flex;
-            gap: var(--spacing-xs);
-        }
-
-        .action-btn {
-            padding: var(--spacing-xs) var(--spacing-sm);
-            background: white;
-            border: 1px solid var(--accent-primary);
-            color: var(--accent-primary);
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .action-btn:hover {
-            background: var(--accent-primary);
-            color: white;
-        }
-
-        /* Modal Styles */
-        .modal {
-            display: none;
-            position: fixed;
+            position: sticky;
             top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: var(--spacing-md);
+            height: 100vh;
         }
 
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            border-radius: var(--radius-lg);
+        .main-content {
+            flex: 1;
             padding: var(--spacing-xl);
-            max-width: 900px;
-            width: 100%;
-            max-height: 90vh;
+            background: var(--bg-primary);
             overflow-y: auto;
         }
 
-        .modal-header {
+        .nav-item {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .modal-close {
-            background: none;
-            border: none;
-            font-size: 24px;
-            cursor: pointer;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
             color: var(--text-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-xs);
+            text-decoration: none;
+            transition: all 0.2s;
         }
 
-        .detail-grid {
+        .nav-item.active {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .user-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .student-row {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: var(--spacing-md);
-            margin: var(--spacing-lg) 0;
+            grid-template-columns: 3fr 2fr 2fr 1fr;
+            padding: 1rem;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            background: white;
+            transition: background 0.2s;
         }
 
-        .recommendations-card {
-            background: var(--bg-primary);
-            padding: var(--spacing-md);
-            border-radius: var(--radius-md);
-            margin: var(--spacing-lg) 0;
+        .student-row:hover {
+            background: var(--bg-secondary);
         }
 
-        .override-section {
-            background: #FFF3E0;
-            padding: var(--spacing-md);
-            border-radius: var(--radius-md);
-            margin-top: var(--spacing-lg);
+        .student-row:first-child {
+            background: var(--bg-secondary);
+            font-weight: 600;
+            border-top: 1px solid var(--border-color);
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+        }
+
+        .student-row:last-child {
+            border-bottom: none;
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
         }
     </style>
 </head>
 
 <body>
-    <nav class="navbar">
-        <a href="index.html" class="navbar-brand">
-            <i class="fas fa-seedling"></i> BrightBud
-        </a>
-        <button class="navbar-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">
-            <i class="fas fa-bars"></i>
-        </button>
-        <div class="navbar-links" id="navbarLinks">
-            <a href="teacher-dashboard.html" class="nav-link">Students</a>
-            <a href="reports.html" class="nav-link">Reports</a>
-            <button class="user-profile" onclick="logout()">
-                <i class="fas fa-user-circle"></i> <span id="navUserName">Teacher</span>
-            </button>
-        </div>
-    </nav>
-    <div class="teacher-dashboard">
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="index.html" class="brand mb-3" style="padding-left: var(--spacing-sm);">
+                <i class="fas fa-book-open"></i> BrightBud
+            </a>
+
+            <nav style="display: flex; flex-direction: column;">
+                <a href="#" class="nav-item active" onclick="showSection('dashboard-view', this)">
+                    <i class="fas fa-th-large" style="width: 20px;"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('students-view', this)">
+                    <i class="fas fa-user-graduate" style="width: 20px;"></i> My Students
+                </a>
+                <a href="activity-library.html" class="nav-item">
+                    <i class="fas fa-book" style="width: 20px;"></i> Activity Library
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-file-alt" style="width: 20px;"></i> Reports
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-cog" style="width: 20px;"></i> Settings
+                </a>
+            </nav>
+
+            <div class="user-footer">
+                <div style="width: 32px; height: 32px; background: #eee; border-radius: 50%;">
+                    <img src="https://ui-avatars.com/api/?name=Sarah+Wilson&background=random" alt="User"
+                        style="border-radius: 50%; width: 100%;">
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 0.9rem; font-weight: 500;" id="navUserName">Sarah Wilson</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">Teacher</div>
+                </div>
+            </div>
+        </aside>
 
         <!-- Main Content -->
-        <div class="dashboard-main">
-            <!-- Statistics -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-users"></i>
+        <main class="main-content">
+            <!-- DASHBOARD VIEW -->
+            <div id="dashboard-view" class="view-section">
+                <div class="flex justify-between items-center mb-3">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p>Overview of student progress and attention needed.</p>
                     </div>
-                    <div class="stat-value">24</div>
-                    <div class="stat-label">Total Students</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon" style="color: var(--accent-secondary);">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
-                    <div class="stat-value" style="color: var(--accent-secondary);">18</div>
-                    <div class="stat-label">Showing Progress</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon" style="color: var(--warning);">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <div class="stat-value" style="color: var(--warning);">6</div>
-                    <div class="stat-label">Need Attention</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon" style="color: #9B59B6;">
-                        <i class="fas fa-clipboard-check"></i>
-                    </div>
-                    <div class="stat-value" style="color: #9B59B6;">12</div>
-                    <div class="stat-label">Assessments Completed</div>
-                </div>
-            </div>
-
-            <!-- Students Section -->
-            <div class="students-section">
-                <div class="section-header">
-                    <h2>My Students</h2>
-                    <button class="btn btn-primary">
-                        <i class="fas fa-plus"></i>
-                        Add Student
+                    <button class="btn btn-primary" onclick="openAddStudentModal()">
+                        <i class="fas fa-plus"></i> Add Student
                     </button>
                 </div>
 
-                <div class="search-bar">
-                    <input type="text" class="search-input" placeholder="Search students..." id="searchInput">
-                    <button class="btn btn-outline">
-                        <i class="fas fa-filter"></i>
-                        Filter
-                    </button>
+                <!-- Stats -->
+                <div class="grid grid-4 mb-3">
+                    <div class="card">
+                        <h3 id="totalStudents">0</h3>
+                        <p>Total Students</p>
+                    </div>
+                    <div class="card">
+                        <h3 id="greenStudents" style="color: var(--success-text);">0</h3>
+                        <p>Showing Progress</p>
+                    </div>
+                    <div class="card">
+                        <h3 id="needAttention" style="color: var(--warning-text);">0</h3>
+                        <p>Need Attention</p>
+                    </div>
+                    <div class="card">
+                        <h3 id="assessmentsCompleted">0</h3>
+                        <p>Assessments Done</p>
+                    </div>
                 </div>
 
-                <div class="student-list" id="studentList">
-                    <!-- Students will be loaded here -->
+                <!-- Priority Students Section -->
+                <div class="card mb-3">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3>Students Needing Attention</h3>
+                        <span class="badge badge-high" id="priorityCount">0 Detected</span>
+                    </div>
+                    <div id="priorityList">
+                        <div class="text-center p-4">All students are on track!</div>
+                    </div>
                 </div>
             </div>
-        </div>
+
+            <!-- MY STUDENTS VIEW -->
+            <div id="students-view" class="view-section" style="display: none;">
+                <div class="flex justify-between items-center mb-3">
+                    <div>
+                        <h1>My Students</h1>
+                        <p>Manage and monitor your full student roster.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="searchInput" placeholder="Search students..." style="width: 250px;">
+                        <button class="btn btn-primary" onclick="openAddStudentModal()">
+                            <i class="fas fa-plus"></i> Add New
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Students Roster Card -->
+                <div class="card" style="padding: 0;">
+                    <div class="student-list-container" style="padding: 0 var(--spacing-lg) var(--spacing-lg);">
+                        <div class="student-row" style="background: var(--bg-secondary); font-weight: 600;">
+                            <div>Name</div>
+                            <div>Status</div>
+                            <div>Progress</div>
+                            <div class="text-center">Action</div>
+                        </div>
+                        <div id="studentList">
+                            <!-- Populated by JS -->
+                            <div class="text-center p-4">Loading students...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORTS VIEW -->
+            <div id="reports-view" class="view-section" style="display: none;">
+                <div class="mb-3">
+                    <h1>Student Reports</h1>
+                    <p>Download individual progress reports.</p>
+                </div>
+
+                <div class="card">
+                    <div class="student-list-container">
+                        <div class="student-row" style="background: var(--bg-secondary); font-weight: 600;">
+                            <div>Student Name</div>
+                            <div>Last Assessment</div>
+                            <div>Overall Status</div>
+                            <div class="text-center">Report</div>
+                        </div>
+                        <div id="reportsList">
+                            <!-- Populated by JS -->
+                            <div class="text-center p-4">Loading reports data...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS VIEW -->
+            <div id="settings-view" class="view-section" style="display: none;">
+                <div class="mb-3">
+                    <h1>Account Settings</h1>
+                    <p>Manage your profile and security preferences.</p>
+                </div>
+
+                <div class="grid grid-2" style="gap: 2rem;">
+                    <!-- Profile Info -->
+                    <div class="card">
+                        <h3 class="mb-3">Profile Information</h3>
+
+                        <div class="flex items-center gap-3 mb-4">
+                            <div
+                                style="width: 80px; height: 80px; background: #eee; border-radius: 50%; overflow: hidden; position: relative;">
+                                <img id="settingsProfileImg"
+                                    src="https://ui-avatars.com/api/?name=User&background=random" alt="Profile"
+                                    style="width: 100%; height: 100%; object-fit: cover;">
+                            </div>
+                            <div>
+                                <button class="btn btn-outline btn-sm"
+                                    onclick="document.getElementById('photoInput').click()">Change Photo</button>
+                                <input type="file" id="photoInput" hidden accept="image/*"
+                                    onchange="handlePhotoUpload(this)">
+                            </div>
+                        </div>
+
+                        <form id="profileForm" onsubmit="updateProfile(event)">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="settingsName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email (Read Only)</label>
+                                <input type="email" id="settingsEmail" disabled style="background: #f5f5f5;">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="tel" id="settingsPhone">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- Security -->
+                    <div class="card">
+                        <h3 class="mb-3">Security</h3>
+                        <form id="passwordForm" onsubmit="changePassword(event)">
+                            <div class="form-group">
+                                <label>Current Password</label>
+                                <input type="password" id="currentPass" required>
+                            </div>
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password" id="newPass" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password" id="confirmPass" required>
+                            </div>
+                            <button type="submit" class="btn btn-outline">Update Password</button>
+                        </form>
+
+                        <hr style="margin: 2rem 0; border: 0; border-top: 1px solid var(--border-color);">
+
+
+                        <button onclick="handleLogout()" class="btn"
+                            style="background: var(--error-bg); color: var(--error-text); width: 100%;">
+                            <i class="fas fa-sign-out-alt"></i> Log Out
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
     </div>
 
-    <!-- Student Detail Modal -->
-    <div id="studentModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="modalStudentName">Student Details</h2>
-                <button class="modal-close" onclick="closeModal()">
-                    <i class="fas fa-times"></i>
-                </button>
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="flex justify-between items-center mb-2">
+                <h2>Add Student</h2>
+                <button onclick="closeAddStudentModal()" class="btn btn-link"><i
+                        class="fas fa-times fa-lg"></i></button>
             </div>
 
-            <div id="modalContent">
-                <!-- Content loaded dynamically -->
-            </div>
+            <form id="addStudentForm">
+                <div id="addStudentError"
+                    style="display:none; color: var(--error-text); background: var(--error-bg); padding: 0.5rem; margin-bottom: 1rem; border-radius: var(--radius-sm);">
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="studentName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="studentEmail" required>
+                </div>
+                <div class="grid grid-2" style="gap: 1rem;">
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="studentAge" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Password</label>
+                        <input type="password" id="studentPassword" required>
+                    </div>
+                </div>
+
+                <h4 class="mb-2 mt-3" style="border-top: 1px solid var(--border-color); padding-top: 1rem;">Parent
+                    Information</h4>
+                <div class="form-group">
+                    <label>Parent Name</label>
+                    <input type="text" id="parentName" required placeholder="Guardian's Full Name">
+                </div>
+                <div class="grid grid-2" style="gap: 1rem;">
+                    <div class="form-group">
+                        <label>Parent Email</label>
+                        <input type="email" id="parentEmail" required placeholder="parent@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Parent Phone</label>
+                        <input type="tel" id="parentPhone" required pattern="[0-9]{10}" placeholder="10-digit number">
+                    </div>
+                </div>
+                <div class="grid grid-2" style="gap: 1rem;">
+                    <div class="form-group">
+                        <label>Relation</label>
+                        <select id="parentRelation" required>
+                            <option value="MOTHER">Mother</option>
+                            <option value="FATHER">Father</option>
+                            <option value="GUARDIAN">Guardian</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Parent Password</label>
+                        <input type="password" id="parentPassword" required placeholder="Create password">
+                    </div>
+                </div>
+
+                <div class="flex justify-between mt-2">
+                    <button type="button" onclick="closeAddStudentModal()" class="btn btn-outline">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Student</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <script>
-        function toggleMenu() {
-            document.getElementById('navbarLinks').classList.toggle('active');
-        }
+        // Data and State
+        let students = [];
+        let dashboardData = null;
+        let userProfile = {};
 
-        // Load students
-        window.addEventListener('DOMContentLoaded', async function () {
+        // Init
+        window.addEventListener('DOMContentLoaded', async () => {
+            const teacherProfile = JSON.parse(sessionStorage.getItem('teacherProfile') || '{}');
+            userProfile = JSON.parse(sessionStorage.getItem('user') || '{}');
+            const authToken = sessionStorage.getItem('authToken');
+
+            if (!teacherProfile.id || !authToken) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Init Settings Form Data
+            document.getElementById('settingsName').value = userProfile.name || '';
+            document.getElementById('settingsEmail').value = userProfile.email || '';
+            document.getElementById('settingsPhone').value = userProfile.phone || '';
+            const savedPhoto = sessionStorage.getItem('profilePhoto');
+            if (savedPhoto) {
+                document.getElementById('settingsProfileImg').src = savedPhoto;
+                // Also update sidebar
+                const sideImg = document.querySelector('.user-footer img');
+                if (sideImg) sideImg.src = savedPhoto;
+            } else {
+                document.getElementById('settingsProfileImg').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(userProfile.name)}&background=random`;
+            }
+
             try {
-                const response = await fetch('http://localhost:8080/api/users/students');
+                const response = await fetch(`http://localhost:8080/api/v1/teachers/dashboard?teacherProfileId=${teacherProfile.id}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
                 if (response.ok) {
-                    const students = await response.json();
-                    // Enhance with mock progress for demo (backend doesn't calculate this yet)
-                    const enhancedStudents = students.map(s => ({
-                        ...s,
-                        grade: '5th Grade', // Placeholder
-                        riskLevel: 'Moderate', // Placeholder
-                        track: 'Standard Learning Track', // Placeholder
-                        progress: Math.floor(Math.random() * 100),
-                        lastActive: new Date(s.lastLogin || Date.now()).toLocaleDateString()
-                    }));
-                    renderStudents(enhancedStudents);
+                    dashboardData = await response.json();
+                    updateStats();
+                    students = mapStudents(dashboardData.allStudents);
+                    renderStudents(students);
+                    renderReports(students);
+                    renderPriorityStudents(dashboardData.priorityStudents);
+                    document.getElementById('navUserName').textContent = dashboardData.teacherName;
+
+                    // Handle deep links from other pages (e.g., ?view=reports)
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const view = urlParams.get('view');
+                    if (view) {
+                        const navLinks = document.querySelectorAll('.nav-item');
+                        let targetLink = null;
+
+                        if (view === 'reports') {
+                            targetLink = Array.from(navLinks).find(el => el.textContent.includes('Reports'));
+                            if (targetLink) showSection('reports-view', targetLink);
+                        } else if (view === 'settings') {
+                            targetLink = Array.from(navLinks).find(el => el.textContent.includes('Settings'));
+                            if (targetLink) showSection('settings-view', targetLink);
+                        } else if (view === 'students') {
+                            targetLink = Array.from(navLinks).find(el => el.textContent.includes('My Students'));
+                            if (targetLink) showSection('students-view', targetLink);
+                        }
+                    }
+                } else {
+                    document.getElementById('studentList').innerHTML = '<div class="text-center p-4">Failed to load data.</div>';
                 }
             } catch (e) {
-                console.error("Failed to fetch students", e);
-                renderStudents([]); // Fallback
+                console.error(e);
+                document.getElementById('studentList').innerHTML = '<div class="text-center p-4">Error loading data. Is backend running?</div>';
             }
         });
 
-        function renderStudents(studentData) {
-            const container = document.getElementById('studentList');
+        // Navigation Logic
+        function showSection(sectionId, navElement) {
+            // Hide all sections
+            document.querySelectorAll('.view-section').forEach(el => el.style.display = 'none');
+            // Show target
+            document.getElementById(sectionId).style.display = 'block';
 
-            container.innerHTML = studentData.map(student => `
-                <div class="student-card" onclick="viewStudent(${student.id})">
-                    <div class="student-avatar">
-                        ${student.name.charAt(0)}
-                    </div>
-                    <div class="student-info">
-                        <div class="student-name">${student.name}</div>
-                        <div class="student-meta">
-                            ${student.grade} • ${student.track} • Last active: ${student.lastActive}
-                        </div>
-                    </div>
-                    <div class="student-indicators">
-                        <div class="indicator-badge indicator-${student.riskLevel.toLowerCase()}">
-                            ${student.riskLevel} Support
-                        </div>
-                        <div class="indicator-badge" style="background: var(--bg-primary);">
-                            ${student.progress}% Progress
-                        </div>
-                    </div>
-                    <div class="student-actions">
-                        <button class="action-btn" onclick="event.stopPropagation(); viewProgress(${student.id})">
-                            <i class="fas fa-chart-line"></i>
-                        </button>
-                        <button class="action-btn" onclick="event.stopPropagation(); generateReport(${student.id})">
-                            <i class="fas fa-file-pdf"></i>
+            // Update active state in sidebar
+            if (navElement) {
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                navElement.classList.add('active');
+            }
+        }
+
+
+        function updateStats() {
+            document.getElementById('totalStudents').textContent = dashboardData.totalStudents;
+            document.getElementById('greenStudents').textContent = dashboardData.greenStudents;
+            document.getElementById('needAttention').textContent = dashboardData.redStudents + dashboardData.yellowStudents;
+            document.getElementById('assessmentsCompleted').textContent = dashboardData.allStudents.filter(s => s.dyslexiaLevel !== 'NOT_ASSESSED').length;
+            document.getElementById('priorityCount').textContent = `${dashboardData.priorityStudents.length} Detected`;
+        }
+
+        function renderPriorityStudents(priorities) {
+            const container = document.getElementById('priorityList');
+            if (!priorities || priorities.length === 0) {
+                container.innerHTML = '<div class="text-center p-4">All students are on track!</div>';
+                return;
+            }
+
+            container.innerHTML = priorities.map(p => `
+                <div class="student-row" style="grid-template-columns: 2fr 1fr 2fr 1fr;">
+                    <div style="font-weight: 500;">${p.name}</div>
+                    <div>${getBadge(p.aiStatus)}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">${p.interventionNeeded || 'Monitor progress'}</div>
+                    <div class="text-center">
+                        <button class="btn btn-outline btn-sm" onclick="showSection('students-view'); document.getElementById('searchInput').value='${p.name}'; renderStudents(students.filter(s => s.name === '${p.name}'))">
+                            View Roster
                         </button>
                     </div>
                 </div>
             `).join('');
         }
 
-        function viewStudent(id) {
-            const student = students.find(s => s.id === id);
-            if (!student) return;
+        function mapStudents(apiStudents) {
+            return apiStudents.map(s => ({
+                id: s.studentId,
+                name: s.name,
+                risk: s.latestStatus || 'GREEN', // RED, YELLOW, GREEN
+                progress: s.learningWeeks ? Math.min(s.learningWeeks * 10, 100) : 0,
+                lastActive: 'Today' // mock
+            }));
+        }
 
-            document.getElementById('modalStudentName').textContent = student.name;
+        function renderStudents(list) {
+            const container = document.getElementById('studentList');
+            if (!list || list.length === 0) {
+                container.innerHTML = '<div class="text-center p-4">No students found.</div>';
+                return;
+            }
 
-            const modalContent = document.getElementById('modalContent');
-            modalContent.innerHTML = `
-                <div class="detail-grid">
-                    <div>
-                        <strong>Age:</strong> ${student.age}
-                    </div>
-                    <div>
-                        <strong>Grade:</strong> ${student.grade}
-                    </div>
-                    <div>
-                        <strong>Learning Track:</strong> ${student.track}
-                    </div>
-                    <div>
-                        <strong>Overall Progress:</strong> ${student.progress}%
-                    </div>
-                </div>
-                
-                <h3 style="margin-top: var(--spacing-lg);">Learning Indicators</h3>
-                <div class="detail-grid">
-                    <div class="card">
-                        <strong>Phonetic Processing</strong>
-                        <div class="progress-bar" style="margin-top: var(--spacing-xs);">
-                            <div class="progress-fill" style="width: ${student.indicators.phonetic * 100}%; background: var(--accent-primary);"></div>
+            container.innerHTML = list.map(student => `
+                <div class="student-row">
+                    <div style="font-weight: 500;">
+                        <div style="display:flex; align-items:center; gap: 10px;">
+                             <div style="width:32px; height:32px; background:#eee; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px;">${student.name.charAt(0)}</div>
+                             ${student.name}
                         </div>
-                        <small>${Math.round(student.indicators.phonetic * 100)}% support needed</small>
                     </div>
-                    <div class="card">
-                        <strong>Visual Recognition</strong>
-                        <div class="progress-bar" style="margin-top: var(--spacing-xs);">
-                            <div class="progress-fill" style="width: ${student.indicators.visual * 100}%; background: var(--accent-secondary);"></div>
-                        </div>
-                        <small>${Math.round(student.indicators.visual * 100)}% support needed</small>
-                    </div>
-                    <div class="card">
-                        <strong>Memory & Sequencing</strong>
-                        <div class="progress-bar" style="margin-top: var(--spacing-xs);">
-                            <div class="progress-fill" style="width: ${student.indicators.memory * 100}%; background: var(--warning);"></div>
-                        </div>
-                        <small>${Math.round(student.indicators.memory * 100)}% support needed</small>
-                    </div>
-                </div>
-                
-                <div class="recommendations-card">
-                    <h3><i class="fas fa-lightbulb"></i> AI Recommendations</h3>
-                    <ul style="margin-top: var(--spacing-sm); padding-left: var(--spacing-lg);">
-                        ${student.recommendations.map(rec => `<li>${rec}</li>`).join('')}
-                    </ul>
-                </div>
-                
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md); margin-top: var(--spacing-lg);">
+                    <div>${getBadge(student.risk)}</div>
                     <div>
-                        <h4>Strengths</h4>
-                        <ul style="padding-left: var(--spacing-lg); color: var(--accent-secondary);">
-                            ${student.strengths.map(s => `<li>${s}</li>`).join('')}
-                        </ul>
+                        <div style="width: 80%; background: #eee; height: 6px; border-radius: 99px;">
+                            <div style="width: ${student.progress}%; background: black; height: 100%; border-radius: 99px;"></div>
+                        </div>
                     </div>
-                    <div>
-                        <h4>Needs Support</h4>
-                        <ul style="padding-left: var(--spacing-lg); color: var(--warning);">
-                            ${student.needsSupport.map(n => `<li>${n}</li>`).join('')}
-                        </ul>
+                    <div class="text-center">
+                        <button class="btn btn-link" style="color: black;"><i class="fas fa-ellipsis-v"></i></button>
                     </div>
                 </div>
-                
-                <div class="override-section">
-                    <h4><i class="fas fa-user-edit"></i> Teacher Override</h4>
-                    <p style="font-size: 14px; margin-bottom: var(--spacing-sm);">
-                        You can manually adjust the learning track and recommendations
-                    </p>
-                    <button class="btn btn-outline">
-                        <i class="fas fa-edit"></i>
-                        Customize Learning Plan
-                    </button>
+            `).join('');
+        }
+
+        function renderReports(list) {
+            const container = document.getElementById('reportsList');
+            if (!list || list.length === 0) {
+                container.innerHTML = '<div class="text-center p-4">No data available.</div>';
+                return;
+            }
+            container.innerHTML = list.map(student => `
+               <div class="student-row">
+                    <div style="font-weight: 500;">${student.name}</div>
+                    <div>${student.lastActive}</div>
+                    <div>${getBadge(student.risk)}</div>
+                    <div class="text-center">
+                        <button class="btn btn-outline btn-sm" onclick="downloadReport('${student.id}')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
                 </div>
-                
-                <div class="task-actions" style="margin-top: var(--spacing-xl);">
-                    <button class="btn btn-primary" onclick="generateReport(${student.id})">
-                        <i class="fas fa-file-pdf"></i>
-                        Generate Report
-                    </button>
-                    <button class="btn btn-secondary" onclick="contactParent(${student.id})">
-                        <i class="fas fa-envelope"></i>
-                        Contact Parent
-                    </button>
-                </div>
-            `;
-
-            document.getElementById('studentModal').classList.add('active');
+            `).join('');
         }
 
-        function closeModal() {
-            document.getElementById('studentModal').classList.remove('active');
+        async function downloadReport(studentId) {
+            const token = sessionStorage.getItem('authToken');
+            if (!studentId || !token) {
+                alert("Session expired or invalid student.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:8080/api/reports/download/summary/${studentId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = `weekly-summary-${new Date().toISOString().split('T')[0]}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                } else {
+                    alert('Failed to download report.');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error downloading report.');
+            }
         }
 
-        function viewProgress(id) {
-            alert(`Viewing detailed progress for student ${id}`);
+        function getBadge(status) {
+            if (status === 'RED') return '<span class="badge badge-high">Needs Attention</span>';
+            if (status === 'YELLOW') return '<span class="badge badge-mid">Moderate</span>';
+            return '<span class="badge badge-low">On Track</span>';
         }
 
-        function generateReport(id) {
-            alert(`Generating PDF report for student ${id}`);
-        }
-
-        function contactParent(id) {
-            alert(`Opening communication with parent of student ${id}`);
-        }
-
-        // Search functionality
-        document.getElementById('searchInput').addEventListener('input', function (e) {
-            const query = e.target.value.toLowerCase();
-            const filtered = students.filter(s =>
-                s.name.toLowerCase().includes(query) ||
-                s.grade.toLowerCase().includes(query)
-            );
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            const filtered = students.filter(s => s.name.toLowerCase().includes(val));
             renderStudents(filtered);
+        });
+
+        // Settings Functions
+        function handlePhotoUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const base64 = e.target.result;
+                    document.getElementById('settingsProfileImg').src = base64;
+
+                    // Simple persist
+                    sessionStorage.setItem('profilePhoto', base64);
+
+                    // Update Sidebar
+                    const sideImg = document.querySelector('.user-footer img');
+                    if (sideImg) sideImg.src = base64;
+
+                    alert('Profile photo updated!');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function updateProfile(e) {
+            e.preventDefault();
+            // In a real app, call API
+            const newName = document.getElementById('settingsName').value;
+            userProfile.name = newName;
+            sessionStorage.setItem('user', JSON.stringify(userProfile));
+            document.getElementById('navUserName').textContent = newName;
+            alert('Profile updated successfully!');
+        }
+
+        function changePassword(e) {
+            e.preventDefault();
+            const newPass = document.getElementById('newPass').value;
+            const confirm = document.getElementById('confirmPass').value;
+            if (newPass !== confirm) {
+                alert('Passwords do not match');
+                return;
+            }
+            alert('Password changed successfully (Mock)!');
+            e.target.reset();
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to log out?')) {
+                sessionStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Modal
+        function openAddStudentModal() {
+            document.getElementById('addStudentModal').classList.add('active');
+        }
+        function closeAddStudentModal() {
+            document.getElementById('addStudentModal').classList.remove('active');
+        }
+
+        // Add Student
+        document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'Adding...';
+
+            // Gather Student Data
+            const name = document.getElementById('studentName').value;
+            const email = document.getElementById('studentEmail').value;
+            const age = document.getElementById('studentAge').value;
+            const password = document.getElementById('studentPassword').value;
+
+            // Calculate a rough DOB based on age
+            const birthYear = new Date().getFullYear() - (parseInt(age) || 10);
+            const dateOfBirth = `${birthYear}-01-01`;
+
+            // Gather Parent Data
+            const parentName = document.getElementById('parentName').value;
+            const parentEmail = document.getElementById('parentEmail').value;
+            const parentPhone = document.getElementById('parentPhone').value;
+            const parentRelation = document.getElementById('parentRelation').value;
+            const parentPassword = document.getElementById('parentPassword').value;
+
+            const teacherProfile = JSON.parse(sessionStorage.getItem('teacherProfile') || '{}');
+            const authToken = sessionStorage.getItem('authToken');
+
+            const payload = {
+                fullName: name,
+                email: email,
+                password: password,
+                dateOfBirth: dateOfBirth,
+                teacherId: teacherProfile.id,
+                parentStructure: "SINGLE_PARENT",
+                parents: [
+                    {
+                        name: parentName,
+                        email: parentEmail,
+                        phone: parentPhone,
+                        roleType: parentRelation,
+                        password: parentPassword
+                    }
+                ]
+            };
+
+            try {
+                const response = await fetch('http://localhost:8080/api/v1/auth/register/student', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert('Student registered successfully!');
+                    location.reload();
+                } else {
+                    const data = await response.json();
+                    throw new Error(data.message || 'Failed to register student');
+                }
+            } catch (err) {
+                console.error(err);
+                const errDiv = document.getElementById('addStudentError');
+                errDiv.innerText = err.message;
+                errDiv.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
         });
     </script>
 </body>

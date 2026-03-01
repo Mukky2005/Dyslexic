@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ta">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>கற்றல் மதிப்பீடு - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="speech-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .screening-container {
+            min-height: 100vh;
+            padding: var(--spacing-lg);
+        }
+
+        .screening-header {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .progress-container {
+            margin-top: var(--spacing-md);
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-xs);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .task-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-md);
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .task-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        /* Tamil font settings */
+        body {
+            font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+        }
+
+        .letter-display {
+            font-size: 80px;
+            /* Adjusted for Tamil complexity */
+            font-weight: bold;
+            color: var(--text-primary);
+            padding: var(--spacing-lg);
+            background: #F8F9FA;
+            border-radius: var(--radius-md);
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .word-option {
+            font-size: 24px;
+        }
+
+        .reading-passage {
+            font-size: 22px;
+            line-height: 2.5;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <i class="fas fa-seedling"></i> BrightBud
+        </a>
+        <div class="navbar-links">
+            <a href="student-dashboard.html" class="nav-link">முகப்புப்பக்கம்</a>
+        </div>
+    </nav>
+
+    <div class="screening-container">
+        <div class="container container-narrow">
+            <div class="screening-header">
+                <h1 class="text-center">கற்றல் மதிப்பீடு</h1>
+                <p class="text-center" style="color: var(--text-secondary);">
+                    நிதானமாக யோசித்து பதில் சொல்லுங்கள். தவறான பதில்கள் என்று எதுவுமில்லை!
+                </p>
+
+                <div class="progress-container">
+                    <div class="progress-text">
+                        <span id="sectionName">பகுதி A: எழுத்து அங்கீகாரம்</span>
+                        <span id="taskCounter">பணி 1 / 5</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="taskContainer" class="task-card">
+                <!-- Tasks will be dynamically loaded here by screening-tamil.js -->
+            </div>
+        </div>
+    </div>
+
+    <script src="speech-service.js"></script>
+    <script src="screening_tamil.js"></script>
+</body>
+
+</html>

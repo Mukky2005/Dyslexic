@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Your Role - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body style="min-height: 100vh; display: flex; flex-direction: column;">
+
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="brand">
+                <i class="fas fa-seedling"></i> BrightBud
+            </a>
+            <a href="login.html" class="btn btn-outline">Log In</a>
+        </div>
+    </nav>
+
+    <div
+        style="flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg-primary); padding: 2rem;">
+        <div style="max-width: 900px; width: 100%;">
+            <div class="text-center mb-3">
+                <h1 style="margin-bottom: 0.5rem;">Join as a...</h1>
+                <p>Select your role to get started</p>
+            </div>
+
+            <div class="grid grid-3">
+                <!-- Student -->
+                <a href="student-registration.html" class="card"
+                    style="text-align: center; cursor: pointer; transition: all 0.2s; display: block; text-decoration: none;">
+                    <i class="fas fa-user-graduate" style="font-size: 3rem; margin-bottom: 1rem; color: black;"></i>
+                    <h3 style="margin-bottom: 0.5rem;">Student</h3>
+                    <p>Start your learning journey</p>
+                </a>
+
+                <!-- Teacher -->
+                <a href="teacher-registration.html" class="card"
+                    style="text-align: center; cursor: pointer; transition: all 0.2s; display: block; text-decoration: none;">
+                    <i class="fas fa-chalkboard-teacher"
+                        style="font-size: 3rem; margin-bottom: 1rem; color: black;"></i>
+                    <h3 style="margin-bottom: 0.5rem;">Teacher</h3>
+                    <p>Manage students and assignments</p>
+                </a>
+
+                <!-- Parent -->
+                <a href="parent-registration.html" class="card"
+                    style="text-align: center; cursor: pointer; transition: all 0.2s; display: block; text-decoration: none;">
+                    <i class="fas fa-user-friends" style="font-size: 3rem; margin-bottom: 1rem; color: black;"></i>
+                    <h3 style="margin-bottom: 0.5rem;">Parent</h3>
+                    <p>Track progress and support</p>
+                </a>
+            </div>
+
+            <div class="text-center mt-3">
+                <p>Already have an account? <a href="login.html"
+                        style="font-weight: 600; text-decoration: underline; color: black;">Log In</a></p>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

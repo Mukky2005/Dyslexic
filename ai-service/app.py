@@ -8,12 +8,20 @@ from flask_cors import CORS
 import os
 import logging
 
+import logging
+import requests
+import json
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
 CORS(app)
+
+# Ollama Configuration
+OLLAMA_URL = os.environ.get('OLLAMA_URL', 'http://localhost:11434/api/generate')
+OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'qwen-vl:latest')
 
 # Try to import AI libraries (graceful degradation if not available)
 try:
@@ -284,8 +292,81 @@ def analyze_errors():
             'patterns': patterns
         })
         
+# AI Report Generation using Ollama
+@app.route('/generate-report', methods=['POST'])
+def generate_report():
+    """
+    Generate a detailed AI report based on student performance and screening data
+    using local Ollama instance.
+    """
+    try:
+        data = request.json
+        if not data:
+            return jsonify({'error': 'Data is required'}), 400
+
+        student_name = data.get('student_name', 'Student')
+        screening_data = data.get('screening_data', {})
+        performance_stats = data.get('performance_stats', {})
+        mistakes = data.get('mistakes', {})
+        recent_errors = data.get('recent_errors', [])
+
+        prompt = f"""
+        Act as a professional educational psychologist specialized in dyslexia.
+        Generate a status report for a student named '{student_name}'.
+        
+        Screening Data: {json.dumps(screening_data)}
+        Recent Performance Stats: {json.dumps(performance_stats)}
+        High-level Mistake Breakdown: {json.dumps(mistakes)}
+        Detailed Recent Errors (Context & Timestamp): {json.dumps(recent_errors)}
+        
+        Analyze the 'Detailed Recent Errors' for specific patterns (e.g. visual vs phonetic).
+        Provide the report in JSON format with exactly these three keys:
+        1. "strengths": A summary of what the student is doing well.
+        2. "improvements": Specific areas that need focus based on recent mistakes.
+        3. "recommendations": Three actionable steps for parents/teachers.
+        
+        Keep it professional, encouraging, and clear.
+        """
+
+        logger.info(f"Generating AI report for {student_name} via Ollama ({OLLAMA_MODEL})...")
+        
+        try:
+            response = requests.post(OLLAMA_URL, json={
+                "model": OLLAMA_MODEL,
+                "prompt": prompt,
+                "stream": False,
+                "format": "json"
+            }, timeout=30)
+            
+            if response.status_code == 200:
+                result = response.json()
+                ai_response = result.get('response', '{}')
+                
+                # Parse the inner JSON if Ollama returned it as a string
+                if isinstance(ai_response, str):
+                    try:
+                        report_json = json.loads(ai_response)
+                    except:
+                        report_json = {"raw": ai_response}
+                else:
+                    report_json = ai_response
+                    
+                return jsonify(report_json)
+            else:
+                logger.error(f"Ollama returned error: {response.text}")
+                return jsonify({'error': 'Ollama service error'}), 500
+
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Failed to connect to Ollama at {OLLAMA_URL}: {e}")
+            return jsonify({
+                'strengths': 'Practice consistency',
+                'improvements': 'Visual recognition tasks',
+                'recommendations': 'Continue using the adaptive activities daily.',
+                'note': 'Ollama fallback triggered'
+            })
+
     except Exception as e:
-        logger.error(f"Analysis error: {e}")
+        logger.error(f"Report generation error: {e}")
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':

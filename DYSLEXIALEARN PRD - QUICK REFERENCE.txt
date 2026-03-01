@@ -1,0 +1,555 @@
+DYSLEXIALEARN PRD - QUICK REFERENCE & DEVELOPER GUIDE
+Last Updated: January 30, 2026
+Version: 1.0
+Status: Ready for Development
+
+📋 DOCUMENT INDEX
+This PRD is split into 2 comprehensive documents:
+PRD Part 1: Overview, Architecture & User Flows
+Contains:
+
+Executive Summary
+Product Overview
+System Architecture
+Universal Learning Framework
+User Roles & Access Control
+User Stories & Complete Flows (Registration, Authentication, Assessment, Dashboards, Feedback Loop)
+Dashboard Detailed Specifications (Teacher, Parent, Student)
+Speech-Enabled Learning Module
+Weekly Feedback Loop System
+AI Report Generation
+API Specifications (Key Endpoints)
+
+File: prd_part1.md
+PRD Part 2: Database Schema & Implementation Details
+Contains:
+
+Complete SQL Database Schema (all tables with relationships)
+Detailed Curriculum Specifications (Low/Mid/High level dyslexia programs)
+Speech Module Implementation Details
+Testing & QA Specifications
+Deployment & Rollout Plan
+Compliance & Security Requirements
+Success Metrics & KPIs
+Implementation Timeline
+Glossary
+
+File: prd_part2.md
+
+🚀 QUICK START FOR DEVELOPERS
+Step 1: Read These First (30 minutes)
+
+Executive Summary (PRD Part 1)
+System Architecture diagram (PRD Part 1)
+User Roles & Access Control matrix (PRD Part 1)
+
+Step 2: Understand Core Features (1 hour)
+
+User Stories & Flows (PRD Part 1)
+Dashboard Specifications (PRD Part 1)
+Weekly Feedback Loop System (PRD Part 1)
+
+Step 3: Start Development (Reference as needed)
+
+Backend Developers: Focus on API Specifications (Part 1) + Database Schema (Part 2)
+Frontend Developers: Focus on Dashboard Specs (Part 1) + Accessibility Requirements (Part 1)
+DevOps Engineers: Focus on Deployment Plan (Part 2) + Infrastructure Requirements
+
+
+🔑 KEY CONCEPTS (Read First!)
+Core Philosophy
+"The system defines WHAT kind of learning must happen. The teacher defines HOW it happens."
+This means:
+
+✅ System provides: Curriculum skeleton, mandatory dimensions, adaptive depth
+✅ Teacher provides: Activities, methods, creativity, personal connection
+❌ NOT: Fixed textbooks, fixed lessons, rigid timelines
+
+User Hierarchy
+Platform Admin
+    ↓
+Organization Admin
+    ├── Teacher (max 15-20 students each)
+    │   └── Student
+    │       └── Parent (linked via student, not direct)
+Weekly Feedback Loop (CRITICAL)
+Monday-Friday: Student practices
+Friday: Parent submits feedback (simple form)
+Saturday: System processes, generates status (🟢🟡🔴)
+Teacher sees priorities and acts
+Next week: Repeat (Loop never breaks)
+Three Dyslexia Levels
+
+LOW_LEVEL (score 0.7-0.8): Mild, strengthen weak areas
+MID_LEVEL (score 0.5-0.7): Moderate, structured but flexible
+HIGH_LEVEL (score < 0.5): Severe, learning identity first
+
+
+📊 SYSTEM COMPONENTS OVERVIEW
+Frontend
+
+Landing Page: Hero section + CTA buttons (Collaborate/Join)
+Auth Pages: Login, registration, Google OAuth
+Teacher Dashboard: Student list, analytics, reports
+Parent Dashboard: Child progress, weekly feedback form, reports
+Student Dashboard: Minimal, encouraging, badges, tests
+Assessment Interface: Speech-enabled question flow
+Activity Management: View/assign activities
+
+Backend Services
+Auth Service → Handles login/register/tokens
+User Service → Profile, roles, permissions
+Assessment Service → Screening test logic, scoring
+Learning Service → Activities, practice, tracking
+Speech Service → STT/TTS integration
+Analytics Service → Scoring, trends, predictions
+Report Service → AI report generation, PDF creation
+Notification Service → Email reminders, alerts
+Organization Service → Org management, approvals
+External Integrations
+
+Google OAuth 2.0
+Google Cloud Speech API (STT/TTS)
+Local LLM (Ollama) for report generation
+SendGrid/AWS SES for email
+AWS S3/Google Cloud Storage for files
+ReportLab for PDF generation
+
+Database
+
+Primary: PostgreSQL (user data, learning data, analytics)
+Cache: Redis (sessions, real-time data, reports cache)
+Storage: AWS S3 (audio recordings, PDFs)
+
+
+🎯 MUST-HAVE FEATURES (MVP)
+1. Organization Collaboration ✅
+
+ Collaboration request form
+ Admin review workflow
+ Email notifications
+ Org onboarding (10-15 teachers max)
+
+2. Authentication ✅
+
+ Email/Password registration (role-based)
+ Email/Password login
+ Google OAuth 2.0 integration
+ JWT token management
+ Password reset flow
+
+3. User Management ✅
+
+ Teacher registration & profile
+ Parent registration (linked to student)
+ Student registration (can enroll parents)
+ Organization admin dashboard
+ Role-based permissions
+
+4. Dyslexia Assessment ✅
+
+ 2-test screening (40 questions total)
+ 8 session types (differentiation, sound, word, object, emoji, typing, spelling, reinforcement)
+ STT integration for spoken answers
+ TTS for question readout
+ Similarity scoring for answers
+ Auto-classification (Normal/Low/Mid/High)
+ Mistake tracking
+
+5. Dashboards ✅
+
+ Teacher Dashboard (student list, analytics, reports)
+ Parent Dashboard (progress, weekly feedback form, reports, activities)
+ Student Dashboard (minimal, badges, tests, encouraging)
+
+6. Weekly Feedback Loop ✅
+
+ Parent feedback form (Friday due date)
+ Automated processing (Saturday morning)
+ AI status generation (🟢🟡🔴)
+ Teacher priority ranking
+ Automated notifications
+
+7. AI Report Generation ✅
+
+ Weekly report button (last 7 days)
+ Monthly report button (last 30 days)
+ Local LLM integration
+ PDF generation
+ Download functionality
+
+8. Activity Library & Assignment ✅
+
+ Predefined activity library (by dyslexia level)
+ Teacher activity assignment
+ Parent view of assigned activities
+ Activity instructions and objectives
+ Status tracking
+
+9. Speech Features ✅
+
+ Text-to-Speech (all UI elements)
+ Speech-to-Text (student answers)
+ Recording interface with visual feedback
+ Transcription display
+ Playback option
+
+10. Analytics & Tracking ✅
+
+ Student performance metrics
+ Progress trends (week-to-week)
+ Mistake categorization
+ Teacher-level analytics
+ Organization-level analytics
+
+
+📱 SCREEN FLOWS (All Defined in PRD)
+Registration & Auth Flows
+
+Landing Page → Collaborate/Join CTA
+Organization Collaboration Request
+Teacher Registration (Email/Password + Google)
+Parent Registration (with student email validation)
+Student Registration (with parent setup)
+
+Assessment Flow
+
+Student starts Screening Test 1
+Question display with audio (TTS)
+Student records answer (STT)
+Interim transcript shows
+Student submits
+Next question (no feedback shown)
+After 20 questions: Test 1 complete
+Immediate start of Test 2 (same structure)
+After Test 2: Score calculated, classification assigned
+Redirect to Student Dashboard
+
+Weekly Feedback Flow
+
+Friday: Parent receives reminder notification
+Parent clicks link → Feedback form
+Form has 6 fields (2 min to complete)
+Parent submits
+Saturday: System processes all feedback
+Teacher dashboard updates with priorities
+Teacher takes action (Mon-Fri)
+Repeat weekly
+
+Report Generation Flow
+
+Teacher/Parent clicks "Generate Weekly Report"
+System collects last 7 days data
+Feeds to AI prompt (local LLM)
+AI generates JSON report
+System creates PDF
+User downloads PDF
+PDF saved to database for history
+
+
+🔌 API ENDPOINT SUMMARY
+Auth Endpoints
+POST /api/v1/auth/register          → Register user
+POST /api/v1/auth/login             → Login
+POST /api/v1/auth/google/callback   → Google OAuth
+POST /api/v1/auth/logout            → Logout
+POST /api/v1/auth/refresh-token     → Refresh JWT
+Organization Endpoints
+POST /api/v1/organizations/collaboration-request
+PATCH /api/v1/admin/collaboration-requests/:id
+GET /api/v1/admin/collaboration-requests
+Dashboard Endpoints
+GET /api/v1/teachers/dashboard
+GET /api/v1/teachers/students/:student_id
+GET /api/v1/parents/dashboard
+GET /api/v1/students/dashboard
+Assessment Endpoints
+GET /api/v1/assessments/screening-test/questions
+POST /api/v1/assessments/screening-test/submit-answer
+POST /api/v1/assessments/finalize
+Report Endpoints
+POST /api/v1/reports/generate-ai-report
+GET /api/v1/reports/:report_id
+GET /api/v1/reports/:report_id/pdf
+Activity Endpoints
+GET /api/v1/activities/library
+POST /api/v1/teachers/students/:student_id/assign-activity
+GET /api/v1/students/activity-assigned
+Feedback Endpoints
+POST /api/v1/parents/weekly-feedback
+GET /api/v1/teachers/dashboard/priorities
+See PRD Part 1 for complete endpoint specifications
+
+🗄️ DATABASE TABLES (All Defined in PRD Part 2)
+Core Tables:
+
+users - All user accounts
+organizations - Schools/NGOs
+organization_admins - Links
+teachers - Teacher profiles
+students - Student profiles
+parents - Parent profiles
+parent_student_links - Links
+
+Assessment:
+
+assessment_sessions - Test sessions
+assessment_questions - Individual questions
+assessment_results - Final results & classification
+
+Feedback & Tracking:
+
+parent_feedback - Weekly parent feedback
+progress_trends - Auto-generated trends
+teacher_notes - Teacher interventions
+learning_activity_logs - Student activity logs
+
+Activities & Reports:
+
+activity_library - Predefined activities
+assigned_activities - Teacher assignments
+reports - Generated reports
+
+Sessions & Security:
+
+sessions - JWT session management
+
+See PRD Part 2 for complete schema with all fields, relationships, constraints, indexes
+
+🎓 CURRICULUM FRAMEWORK
+Universal 6-Layer Skeleton
+Every student (Low/Mid/High) learns through these 6 layers:
+
+Sensory Access - Multiple sensory modes
+Recognition - Recognition before recall
+Processing - Active work with concepts
+Expression - Choice-based demonstration
+Confidence & Emotion - Emotional safety + reinforcement
+Real-World Transfer - Connection to daily life
+
+Low-Level Dyslexia (8-12 weeks)
+
+Strengthen weak areas
+2+ sensory modes
+Written expression optional
+
+Mid-Level Dyslexia (12-16 weeks)
+
+Reduce cognitive overload
+3+ sensory paths (text never primary)
+Chunked content
+Voice-based answers preferred
+
+High-Level Dyslexia (16-20 weeks)
+
+Build learning identity first
+Experience-first (not symbol-first)
+NO time pressure
+Learning identity = academic score importance
+
+See PRD Part 2 for detailed week-by-week breakdown
+
+🧪 TESTING CHECKLIST
+Unit Tests (Per Developer)
+
+ Authentication logic
+ Password validation
+ Role-based access control
+ Score calculation
+ Feedback processing
+ Report generation
+
+Integration Tests
+
+ Auth → User creation flow
+ Assessment → Result calculation flow
+ Parent feedback → Priority generation flow
+ Report generation → PDF creation flow
+ API → Database → Response flow
+
+E2E Tests (QA)
+
+ Complete user registration flow
+ Assessment from start to finish
+ Weekly feedback submission
+ Report generation and download
+ All dashboard views
+
+Performance Tests
+
+ API response time < 200ms (p95)
+ Page load < 2s
+ Report generation < 5s
+ 1000+ concurrent users supported
+
+Security Tests
+
+ SQL injection prevention
+ XSS protection
+ CSRF token validation
+ Rate limiting on auth
+ Data access control
+
+See PRD Part 2 for complete test case examples
+
+🚀 DEPLOYMENT STAGES
+Stage 1: Infrastructure (Week 1-2)
+
+ Set up cloud (AWS/GCP/Azure)
+ Configure databases
+ Set up CI/CD pipelines
+ Configure monitoring
+
+Stage 2: MVP Deployment (Week 3-4)
+
+ Deploy frontend
+ Deploy backend
+ Configure HTTPS
+ Set up domain
+ Test integrations
+
+Stage 3: Beta Testing (Week 5-6)
+
+ Internal testing
+ Security audit
+ Performance optimization
+ Bug fixes
+
+Stage 4: Public Launch (Week 7-8)
+
+ Soft launch (2-3 organizations)
+ Monitor performance
+ Gradual rollout
+ Scale infrastructure
+
+See PRD Part 2 for detailed deployment checklist
+
+📊 SUCCESS METRICS
+User Engagement
+
+Daily Active Users (DAU)
+Weekly Active Users (WAU)
+Parent weekly feedback rate: target > 80%
+Teacher daily login rate
+Test completion rate
+
+Learning Outcomes
+
+Student progress improvement: target 30% within 3 months
+Dyslexia level improvement rate
+Mistake reduction per category
+Test accuracy improvement trajectory
+
+System Performance
+
+System uptime: target 99.5%
+API response time: target < 200ms (p95)
+Report generation success: target 99.8%
+Speech accuracy: target > 90%
+
+Satisfaction
+
+Teacher NPS: target > 50
+Parent satisfaction: target 4.5/5
+Organization admin satisfaction: target 4.5/5
+
+
+⚠️ CRITICAL NON-NEGOTIABLES
+
+Teacher Max Students: 15 students per teacher (ensures quality)
+Parent Linking: NEVER direct parent ↔ teacher communication
+No Hallucination: AI reports NEVER make up data
+Weekly Loop: Feedback loop NEVER breaks (automation is critical)
+Student Safety: NO intimidating visuals, NO competitive elements
+Dyslexia Respect: Design ALWAYS assumes dyslexia, never judges
+Accessibility: WCAG 2.1 AA compliance MANDATORY
+
+
+🛠️ TECH STACK RECOMMENDATIONS
+Frontend
+
+React 18+ with TypeScript
+Tailwind CSS for styling
+Redux Toolkit for state management
+Axios for HTTP
+React Router for navigation
+Web Speech API for browser STT
+
+Backend
+
+Spring boot OR 
+PostgreSQL for relational data
+Redis for caching/sessions
+JWT for authentication
+Bull/Celery for job scheduling
+
+External Services
+
+Google Cloud Speech API
+Google OAuth 2.0
+Ollama/LiteLLM for local LLM
+SendGrid for email
+AWS S3 for file storage
+ReportLab for PDF generation
+
+DevOps
+
+Docker for containerization
+Kubernetes for orchestration
+GitHub Actions for CI/CD
+DataDog/New Relic for monitoring
+Sentry for error tracking
+
+See PRD Part 1 for complete tech stack details
+
+📞 SUPPORT & QUESTIONS
+For Requirements Clarification
+
+Refer to relevant PRD section
+Check Glossary (PRD Part 2)
+Review specific user story flow
+
+For Architecture Decisions
+
+See System Architecture diagram (PRD Part 1)
+Review Database Schema (PRD Part 2)
+Check API Specifications (PRD Part 1)
+
+For Implementation Details
+
+Check feature specifications (PRD Part 1 & 2)
+Review code examples and algorithms
+Consult testing checklist
+
+
+📝 DOCUMENT VERSIONS
+VersionDateChanges1.0Jan 30, 2026Initial comprehensive PRD
+
+🎯 NEXT STEPS
+
+All Developers: Read PRD Part 1 (Overview & Architecture)
+Backend Developers: Study Database Schema (PRD Part 2) & APIs (PRD Part 1)
+Frontend Developers: Study Dashboard Specs (PRD Part 1) & UI Requirements
+DevOps: Study Deployment Plan (PRD Part 2) & Infrastructure
+All: Attend kickoff meeting to align on questions
+All: Bookmark these documents for reference during development
+
+
+✅ CHECKLIST FOR BEFORE DEVELOPMENT STARTS
+
+ All team members have read PRD Part 1
+ Backend team understands database schema completely
+ Frontend team understands all screen designs
+ DevOps has infrastructure plan ready
+ QA has testing plan prepared
+ Security team has reviewed compliance requirements
+ Product owner available for clarifications
+ All dependencies (APIs, services) evaluated
+ Development environment set up
+ Version control (Git) configured
+ CI/CD pipeline ready
+
+
+This PRD is FINAL and READY FOR DEVELOPMENT.
+For any clarifications or changes, contact the Product Team.
+Good luck with development! 🚀

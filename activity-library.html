@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Library - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .layout-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            border-right: 1px solid var(--border-color);
+            padding: var(--spacing-lg) var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            background: white;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: var(--spacing-xl);
+            background: var(--bg-primary);
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
+            color: var(--text-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-xs);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .user-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .activity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+
+        .activity-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .activity-card h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .activity-card .meta {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .activity-card .objective {
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            flex: 1;
+        }
+
+        .badge-level {
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .level-LOW_LEVEL {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .level-MID_LEVEL {
+            background: #FFF3E0;
+            color: #EF6C00;
+        }
+
+        .level-HIGH_LEVEL {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="index.html" class="brand mb-3" style="padding-left: var(--spacing-sm);">
+                <i class="fas fa-book-open"></i> BrightBud
+            </a>
+
+            <nav style="display: flex; flex-direction: column;">
+                <a href="teacher-dashboard.html" class="nav-item">
+                    <i class="fas fa-th-large" style="width: 20px;"></i> Dashboard
+                </a>
+                <a href="teacher-dashboard.html?view=students" class="nav-item">
+                    <i class="fas fa-user-graduate" style="width: 20px;"></i> My Students
+                </a>
+                <a href="activity-library.html" class="nav-item active">
+                    <i class="fas fa-book" style="width: 20px;"></i> Activity Library
+                </a>
+                <a href="teacher-dashboard.html?view=reports" class="nav-item">
+                    <i class="fas fa-file-alt" style="width: 20px;"></i> Reports
+                </a>
+                <a href="teacher-dashboard.html?view=settings" class="nav-item">
+                    <i class="fas fa-cog" style="width: 20px;"></i> Settings
+                </a>
+            </nav>
+
+            <div class="user-footer">
+                <div style="width: 32px; height: 32px; background: #eee; border-radius: 50%;">
+                    <img id="navUserImg" src="https://ui-avatars.com/api/?name=User&background=random" alt="User"
+                        style="border-radius: 50%; width: 100%;">
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 0.9rem; font-weight: 500;" id="navUserName">Sarah Wilson</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">Teacher</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="flex justify-between items-center mb-3">
+                <div>
+                    <h1>Activity Library</h1>
+                    <p>Select activities to assign to your students.</p>
+                </div>
+                <div class="flex gap-2">
+                    <select id="levelFilter" style="min-width: 150px;" onchange="filterActivities()">
+                        <option value="ALL">All Levels</option>
+                        <option value="LOW_LEVEL">Low Level</option>
+                        <option value="MID_LEVEL">Mid Level</option>
+                        <option value="HIGH_LEVEL">High Level</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="activityContainer" class="activity-grid">
+                <div class="text-center p-4">Loading activities...</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Assign Modal -->
+    <div id="assignModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="flex justify-between items-center mb-2">
+                <h3>Assign Activity</h3>
+                <button onclick="closeAssignModal()" class="btn btn-link"><i class="fas fa-times fa-lg"></i></button>
+            </div>
+
+            <p id="assignActivityName" style="font-weight: 500; margin-bottom: 1rem;"></p>
+
+            <form id="assignForm">
+                <div class="form-group">
+                    <label>Select Student</label>
+                    <select id="studentSelect" required>
+                        <option value="">Choose a student...</option>
+                    </select>
+                </div>
+                <div class="flex justify-between mt-3">
+                    <button type="button" onclick="closeAssignModal()" class="btn btn-outline">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Assign Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let allActivities = [];
+        let students = [];
+        let selectedActivityId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+            const teacherProfile = JSON.parse(sessionStorage.getItem('teacherProfile') || '{}');
+            const authToken = sessionStorage.getItem('authToken');
+
+            if (!authToken || !teacherProfile.id) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('navUserName').innerText = user.name;
+            document.getElementById('navUserImg').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=random`;
+
+            fetchActivities();
+            fetchStudents(teacherProfile.id);
+        });
+
+        async function fetchActivities() {
+            const token = sessionStorage.getItem('authToken');
+            try {
+                const response = await fetch('http://localhost:8080/api/v1/activities/library', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    allActivities = await response.json();
+                    renderActivities(allActivities);
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function fetchStudents(teacherId) {
+            const token = sessionStorage.getItem('authToken');
+            try {
+                const response = await fetch(`http://localhost:8080/api/v1/teachers/dashboard?teacherProfileId=${teacherId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    students = data.allStudents;
+                    const select = document.getElementById('studentSelect');
+                    students.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s.studentId;
+                        opt.textContent = `${s.name} (${s.dyslexiaLevel})`;
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function renderActivities(list) {
+            const container = document.getElementById('activityContainer');
+            if (list.length === 0) {
+                container.innerHTML = '<div class="text-center p-4">No activities found matching filters.</div>';
+                return;
+            }
+
+            container.innerHTML = list.map(act => `
+                <div class="activity-card">
+                    <div class="flex justify-between items-start">
+                        <h3>${act.name}</h3>
+                        <span class="badge-level level-${act.dyslexiaLevel}">${act.dyslexiaLevel.replace('_', ' ')}</span>
+                    </div>
+                    <div class="meta">
+                        <span><i class="fas fa-clock"></i> ${act.durationMinutes} min</span>
+                        <span><i class="fas fa-tag"></i> ${act.activityType}</span>
+                    </div>
+                    <p class="objective">${act.objective}</p>
+                    <button class="btn btn-outline btn-full" onclick="openAssignModal('${act.id}', '${act.name.replace(/'/g, "\\'")}')">
+                        Assign to Student
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function filterActivities() {
+            const level = document.getElementById('levelFilter').value;
+            if (level === 'ALL') {
+                renderActivities(allActivities);
+            } else {
+                const filtered = allActivities.filter(a => a.dyslexiaLevel === level);
+                renderActivities(filtered);
+            }
+        }
+
+        function openAssignModal(id, name) {
+            selectedActivityId = id;
+            document.getElementById('assignActivityName').innerText = `Activity: ${name}`;
+            document.getElementById('assignModal').classList.add('active');
+        }
+
+        function closeAssignModal() {
+            document.getElementById('assignModal').classList.remove('active');
+            selectedActivityId = null;
+        }
+
+        document.getElementById('assignForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const studentId = document.getElementById('studentSelect').value;
+            if (!studentId || !selectedActivityId) return;
+
+            const teacherProfile = JSON.parse(sessionStorage.getItem('teacherProfile') || '{}');
+            const token = sessionStorage.getItem('authToken');
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerText = 'Assigning...';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/v1/activities/assign', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        teacherProfileId: teacherProfile.id,
+                        studentProfileId: studentId,
+                        activityId: selectedActivityId
+                    })
+                });
+
+                if (response.ok) {
+                    alert('Activity assigned successfully!');
+                    closeAssignModal();
+                } else {
+                    alert('Failed to assign activity.');
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Connection error.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Assign Now';
+            }
+        });
+    </script>
+</body>
+
+</html>

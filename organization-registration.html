@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Registration - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body style="min-height: 100vh; display: flex; flex-direction: column;">
+
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="brand">
+                <i class="fas fa-seedling"></i> BrightBud
+            </a>
+            <a href="login.html" class="btn btn-outline">Log In</a>
+        </div>
+    </nav>
+
+    <div
+        style="flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg-primary); padding: var(--spacing-lg);">
+        <div class="card" style="max-width: 800px; width: 100%;">
+            <div class="text-center mb-4">
+                <i class="fas fa-building" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                <h2>Partner With Us</h2>
+                <p>Register your School or NGO to empower students with BrightBud</p>
+            </div>
+
+            <div id="status-alert"
+                style="display:none; padding: 1rem; margin-bottom: 1rem; border-radius: var(--radius-sm); text-align: center;">
+            </div>
+
+            <form id="org-register-form">
+
+                <h4 class="mb-2">Organization Details</h4>
+                <div class="grid grid-2 mb-3">
+                    <div class="form-group">
+                        <label>Organization Name</label>
+                        <input type="text" id="organizationName" required placeholder="e.g. Springfield High School">
+                    </div>
+                    <div class="form-group">
+                        <label>Organization Type</label>
+                        <select id="type" required>
+                            <option value="">Select type...</option>
+                            <option value="SCHOOL">Private School</option>
+                            <option value="GOVT_SCHOOL">Government School</option>
+                            <option value="NGO">NGO / Non-Profit</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>District</label>
+                        <input type="text" id="district" required placeholder="e.g. Central District">
+                    </div>
+                    <div class="form-group">
+                        <label>State</label>
+                        <input type="text" id="state" required placeholder="e.g. California">
+                    </div>
+                </div>
+
+                <h4 class="mb-2">Contact Information</h4>
+                <div class="grid grid-2 mb-4">
+                    <div class="form-group">
+                        <label>Contact Person Name</label>
+                        <input type="text" id="contactPersonName" required placeholder="e.g. Principal Skinner">
+                    </div>
+                    <div class="form-group">
+                        <label>Official Email</label>
+                        <input type="email" id="officialEmail" required placeholder="admin@school.edu">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" required pattern="[0-9]{10}" placeholder="10-digit number">
+                    </div>
+                    <div class="form-group">
+                        <label>Verification Document URL (Optional)</label>
+                        <input type="url" id="verificationDocumentsUrl"
+                            placeholder="Link to school ID or certification">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full">Submit Collaboration Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="padding: var(--spacing-lg) 0; border-top: 1px solid var(--border-color); background: white;">
+        <div class="container text-center" style="font-size: 0.9rem; color: #999;">
+            &copy; 2026 BrightBud. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('org-register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const statusAlert = document.getElementById('status-alert');
+            const submitBtn = e.target.querySelector('button');
+            const originalBtnText = submitBtn.innerText;
+
+            const formData = {
+                organizationName: document.getElementById('organizationName').value,
+                type: document.getElementById('type').value,
+                district: document.getElementById('district').value,
+                state: document.getElementById('state').value,
+                officialEmail: document.getElementById('officialEmail').value,
+                contactPersonName: document.getElementById('contactPersonName').value,
+                phone: document.getElementById('phone').value,
+                verificationDocumentsUrl: document.getElementById('verificationDocumentsUrl').value || "https://example.com/placeholder"
+            };
+
+            // UI Updates
+            statusAlert.style.display = 'none';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting Request...';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/v1/organizations/collaboration-request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    statusAlert.textContent = 'Request submitted successfully! We will contact you shortly.';
+                    statusAlert.style.color = '#155724';
+                    statusAlert.style.backgroundColor = '#d4edda';
+                    statusAlert.style.display = 'block';
+
+                    document.getElementById('org-register-form').reset();
+
+                    // Optional: redirect after some time
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 3000);
+
+                } else {
+                    throw new Error(data.message || 'Submission failed');
+                }
+            } catch (error) {
+                console.error('Submission error:', error);
+                statusAlert.textContent = error.message || 'Unable to submit request. Please try again.';
+                statusAlert.style.color = '#721c24';
+                statusAlert.style.backgroundColor = '#f8d7da';
+                statusAlert.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.innerText = originalBtnText;
+            }
+        });
+    </script>
+</body>
+
+</html>

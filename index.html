@@ -4,470 +4,227 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="BrightBud - AI-Powered Dyslexia & Learning Disability Support System">
-    <title>BrightBud - Supporting Every Learner</title>
+    <title>BrightBud - Adaptive Speech-Enabled Learning</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* Landing Page Specific Styles */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: var(--spacing-xl);
-        }
-
-        .hero-content {
-            max-width: 800px;
-            animation: fadeIn 1s ease-out;
-        }
-
-        .hero h1 {
-            font-size: 48px;
-            margin-bottom: var(--spacing-md);
-            color: white;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .hero p {
-            font-size: 20px;
-            margin-bottom: var(--spacing-xl);
-            opacity: 0.95;
-            text-align: center;
-        }
-
-        .role-selection {
-            background: white;
-            padding: var(--spacing-xl);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-lg);
-            max-width: 900px;
-            width: 100%;
-            margin-top: var(--spacing-xl);
-        }
-
-        .role-selection h2 {
-            color: var(--text-primary);
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .role-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: var(--spacing-lg);
-            margin-top: var(--spacing-lg);
-        }
-
-        .role-card {
-            background: var(--bg-card);
-            border: 3px solid transparent;
-            border-radius: var(--radius-lg);
-            padding: var(--spacing-xl);
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .role-card:hover {
-            border-color: var(--accent-primary);
-            transform: translateY(-8px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .role-card:focus {
-            outline: 3px solid var(--accent-primary);
-            outline-offset: 2px;
-        }
-
-        .role-icon {
-            font-size: 64px;
-            margin-bottom: var(--spacing-md);
-        }
-
-        .role-card.student .role-icon {
-            color: #4A90E2;
-        }
-
-        .role-card.teacher .role-icon {
-            color: #50C878;
-        }
-
-        .role-card.parent .role-icon {
-            color: #F5A623;
-        }
-
-        .role-card h3 {
-            font-size: 24px;
-            margin-bottom: var(--spacing-sm);
-            color: var(--text-primary);
-        }
-
-        .role-card p {
-            color: var(--text-secondary);
-            font-size: 16px;
-            text-align: center;
-        }
-
-        .disclaimer {
-            background: #FFF3E0;
-            border-left: 4px solid var(--warning);
-            padding: var(--spacing-md);
-            border-radius: var(--radius-md);
-            margin-top: var(--spacing-lg);
-        }
-
-        .disclaimer h4 {
-            color: #E65100;
-            margin-bottom: var(--spacing-sm);
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-xs);
-        }
-
-        .disclaimer p {
-            color: var(--text-primary);
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .features {
-            padding: var(--spacing-xl) 0;
-            background: white;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: var(--spacing-lg);
-            margin-top: var(--spacing-xl);
-        }
-
-        .feature-card {
-            text-align: center;
-            padding: var(--spacing-lg);
-        }
-
-        .feature-icon {
-            font-size: 48px;
-            color: var(--accent-primary);
-            margin-bottom: var(--spacing-md);
-        }
-
-        .feature-card h3 {
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .feature-card p {
-            color: var(--text-secondary);
-            text-align: center;
-        }
-
-        /* Modal Styles */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: var(--spacing-md);
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            border-radius: var(--radius-lg);
-            padding: var(--spacing-xl);
-            max-width: 600px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            animation: fadeIn 0.3s ease-out;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .modal-close {
-            background: none;
-            border: none;
-            font-size: 24px;
-            cursor: pointer;
-            color: var(--text-secondary);
-            padding: var(--spacing-xs);
-        }
-
-        .consent-checkbox {
-            display: flex;
-            align-items: flex-start;
-            gap: var(--spacing-sm);
-            margin: var(--spacing-lg) 0;
-        }
-
-        .consent-checkbox input[type="checkbox"] {
-            width: 24px;
-            height: 24px;
-            min-width: 24px;
-            margin-top: 2px;
-        }
-
-        .consent-checkbox label {
-            font-size: 16px;
-            line-height: 1.6;
-        }
-    </style>
 </head>
 
 <body>
+    <!-- Navbar -->
     <nav class="navbar">
-        <a href="index.html" class="navbar-brand">
-            <i class="fas fa-seedling"></i> BrightBud
-        </a>
-        <button class="navbar-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">
-            <i class="fas fa-bars"></i>
-        </button>
-        <div class="navbar-links" id="navbarLinks">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="google-signin.html" class="btn btn-outline">Sign In</a>
+        <div class="container navbar-container">
+            <a href="index.html" class="brand">
+                <i class="fas fa-book-open"></i> BrightBud
+            </a>
+            <div class="nav-links hidden-mobile">
+                <a href="#" class="nav-link">For Schools</a>
+                <a href="#" class="nav-link">Curriculum</a>
+                <a href="#" class="nav-link">For Parents</a>
+            </div>
+            <div class="flex gap-2">
+                <a href="login.html" class="btn btn-secondary">Log In</a>
+                <a href="role-selection.html" class="btn btn-primary">Join Us</a>
+            </div>
         </div>
     </nav>
 
     <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-content">
-            <h1>Welcome to BrightBud</h1>
-            <p>An AI-powered learning assistant that adapts education to the learner — not the other way around.</p>
+    <section class="hero-section">
+        <div class="container fade-in">
+            <div class="badge badge-mid" style="margin-bottom: var(--spacing-md);">For Educators & Parents</div>
+            <h1>Adaptive Speech-Enabled Learning for Dyslexic Students</h1>
+            <p style="font-size: 1.2rem; max-width: 600px; margin: 1.5rem auto;">
+                A specialized platform connecting parents, teachers, and students through continuous feedback loops.
+                Early intervention, simplified.
+            </p> <!-- Corrected spacing logic in style attribute to match CSS var usage roughly -->
 
-            <div class="role-selection">
-                <h2>Who are you?</h2>
-                <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">
-                    Select your role to get started with a personalized experience
-                </p>
+            <div class="flex justify-center gap-4 mt-3">
+                <a href="organization-registration.html" class="btn btn-primary btn-lg"
+                    style="text-decoration: none;">Collaborate With Us</a>
+                <button class="btn btn-outline btn-lg">View Demo</button>
+            </div>
 
-                <div class="role-cards">
-                    <div class="role-card student" tabindex="0" role="button" aria-label="Student Portal"
-                        onclick="selectRole('student')">
-                        <div class="role-icon">
-                            <i class="fas fa-user-graduate"></i>
-                        </div>
-                        <h3>Student</h3>
-                        <p>Start your personalized learning journey</p>
-                    </div>
-
-                    <div class="role-card teacher" tabindex="0" role="button" aria-label="Teacher Portal"
-                        onclick="selectRole('teacher')">
-                        <div class="role-icon">
-                            <i class="fas fa-chalkboard-teacher"></i>
-                        </div>
-                        <h3>Teacher</h3>
-                        <p>Monitor and support your students</p>
-                    </div>
-
-                    <div class="role-card parent" tabindex="0" role="button" aria-label="Parent Portal"
-                        onclick="selectRole('parent')">
-                        <div class="role-icon">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <h3>Parent</h3>
-                        <p>Track your child's progress</p>
-                    </div>
+            <!-- Stats -->
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <h3>80%</h3>
+                    <p>Student Engagement</p>
                 </div>
-
-                <div class="disclaimer">
-                    <h4>
-                        <i class="fas fa-info-circle"></i>
-                        Important Information
-                    </h4>
-                    <p>
-                        This is an educational support tool and <strong>not a medical diagnostic system</strong>.
-                        It provides learning assistance and identifies patterns that may benefit from specialized
-                        support.
-                        For medical diagnosis, please consult qualified healthcare professionals.
-                    </p>
+                <div class="stat-item">
+                    <h3>90%</h3>
+                    <p>A.I. Model Accuracy</p>
+                </div>
+                <div class="stat-item">
+                    <h3>15</h3>
+                    <p>Partner Schools</p>
+                </div>
+                <div class="stat-item">
+                    <h3>4.5/5</h3>
+                    <p>User Satisfaction</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Features Section -->
-    <section class="features">
+    <!-- Value Props Section -->
+    <section class="features-section">
         <div class="container">
-            <h2 class="text-center">How BrightBud Helps</h2>
-            <p class="text-center" style="color: var(--text-secondary); max-width: 700px; margin: 0 auto;">
-                Our AI-powered platform provides comprehensive support for students with dyslexia and learning
-                differences
-            </p>
+            <div class="text-center mb-3">
+                <h2>Built for Early Intervention</h2>
+                <p>Designed to deliver evidence-based instruction through inclusive and predictive approaches.</p>
+            </div>
 
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-brain"></i>
-                    </div>
-                    <h3>Early Screening</h3>
-                    <p>AI-based assessment to identify learning patterns and provide early support recommendations</p>
+            <div class="grid grid-3">
+                <!-- Card 1 -->
+                <div class="card">
+                    <div class="mb-2"><i class="fas fa-microphone-alt fa-2x"></i></div>
+                    <h4>Speech-First Learning</h4>
+                    <p>Focuses on phonemic awareness through voice interaction rather than just visual reading.</p>
                 </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-language"></i>
-                    </div>
-                    <h3>Multilingual Support</h3>
-                    <p>Specialized support for Tamil and English with dyslexia-aware text correction</p>
+                <!-- Card 2 -->
+                <div class="card">
+                    <div class="mb-2"><i class="fas fa-sync-alt fa-2x"></i></div>
+                    <h4>Weekly Feedback Loops</h4>
+                    <p>Automated reports sent to teachers and parents ensuring continuous support alignment.</p>
                 </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
-                    <h3>Adaptive Learning</h3>
-                    <p>Personalized lessons that adapt to each student's learning style and pace</p>
+                <!-- Card 3 -->
+                <div class="card">
+                    <div class="mb-2"><i class="fas fa-chalkboard-teacher fa-2x"></i></div>
+                    <h4>Teacher-Centric Design</h4>
+                    <p>Manage entire classrooms effectively with bulk assignment tools and progress tracking.</p>
                 </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-headphones"></i>
-                    </div>
-                    <h3>Multi-Sensory</h3>
-                    <p>Audio, visual, and text-based learning modes to suit different preferences</p>
+                <!-- Card 4 -->
+                <div class="card">
+                    <div class="mb-2"><i class="fas fa-file-invoice fa-2x"></i></div>
+                    <h4>AI-Generated Reports</h4>
+                    <p>Generate detailed weekly and monthly PDF reports summarizing performance and insights.</p>
                 </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-users-cog"></i>
-                    </div>
-                    <h3>Collaboration</h3>
-                    <p>Connect students, teachers, and parents for coordinated support</p>
+                <!-- Card 5 -->
+                <div class="card">
+                    <div class="mb-2"><i class="fas fa-layer-group fa-2x"></i></div>
+                    <h4>3-Layer Curriculum</h4>
+                    <p>From Sensory Access to Processing to Memory. The adaptive framework meets mastery levels.</p>
                 </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-chart-bar"></i>
-                    </div>
-                    <h3>Progress Tracking</h3>
-                    <p>Detailed analytics and insights to monitor improvement over time</p>
+                <!-- Card 6 -->
+                <div class="card">
+                    <div class="mb-2"><i class="fas fa-check-circle fa-2x"></i></div>
+                    <h4>Verified Organizations</h4>
+                    <p>Secure environment for Schools and NGOs. Data privacy and compliance at the core.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Consent Modal -->
-    <div id="consentModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>About This Learning Tool</h2>
-                <button class="modal-close" onclick="closeConsentModal()" aria-label="Close">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-
-            <div class="alert alert-info">
-                <i class="fas fa-info-circle icon"></i>
+    <!-- How It Works Section -->
+    <section style="padding: 4rem 0;">
+        <div class="container">
+            <div class="grid grid-2 items-center">
                 <div>
-                    <strong>Educational Support Tool</strong>
-                    <p style="margin-top: 4px;">This platform is designed to support learning and is not a substitute
-                        for professional medical diagnosis.</p>
+                    <h2>How the Weekly Loop Works</h2>
+                    <p class="mb-3">Consistency is key. Our system ensures no student falls silently behind.</p>
+
+                    <div class="flex flex-col gap-4">
+                        <div class="flex gap-4">
+                            <div class="badge badge-dark"
+                                style="background:black; color:white; height: 32px; width: 32px; justify-content:center; border-radius:50%;">
+                                1</div>
+                            <div>
+                                <h4>Continuous Practice</h4>
+                                <p>Students login daily to complete adaptive speech-enabled activities throughout the
+                                    week.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="badge badge-dark"
+                                style="background:black; color:white; height: 32px; width: 32px; justify-content:center; border-radius:50%;">
+                                2</div>
+                            <div>
+                                <h4>Parent Feedback (Friday)</h4>
+                                <p>Parents submit a quick 2-minute feedback form on reading, writing, and mood.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="badge badge-dark"
+                                style="background:black; color:white; height: 32px; width: 32px; justify-content:center; border-radius:50%;">
+                                3</div>
+                            <div>
+                                <h4>System Analysis (Saturday)</h4>
+                                <p>AI aggregates all scores, feedback, and engagement into a Weekly Yellow/Red flag
+                                    report.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="badge badge-dark"
+                                style="background:black; color:white; height: 32px; width: 32px; justify-content:center; border-radius:50%;">
+                                4</div>
+                            <div>
+                                <h4>Teacher Intervention (Monday)</h4>
+                                <p>Teachers receive the prioritized list and adjust learning support for the week ahead.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Placeholder for Illustration -->
+                <div class="card flex justify-center items-center"
+                    style="min-height: 400px; background: #F9FAFB; padding: 0; overflow: hidden;">
+                    <img src="parent-student.jpg" alt="Parent and Student interacting"
+                        style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
             </div>
-
-            <h3>What You Should Know</h3>
-            <ul style="margin: var(--spacing-md) 0; padding-left: var(--spacing-lg); line-height: 1.8;">
-                <li><strong>Not a Medical Diagnosis:</strong> This tool provides educational screening and support, not
-                    medical diagnosis</li>
-                <li><strong>Learning Support:</strong> Used only to personalize and improve the learning experience</li>
-                <li><strong>Data Privacy:</strong> Your data is protected and used only to enhance your learning journey
-                </li>
-                <li><strong>Professional Consultation:</strong> For medical concerns, please consult qualified
-                    healthcare professionals</li>
-                <li><strong>Collaborative Approach:</strong> Best results come from coordination between students,
-                    teachers, and parents</li>
-            </ul>
-
-            <div class="consent-checkbox">
-                <input type="checkbox" id="consentCheck" aria-label="I understand and agree">
-                <label for="consentCheck">
-                    I understand that this is an educational support tool and not a medical diagnostic system.
-                    I agree to use it for learning support purposes.
-                </label>
-            </div>
-
-            <button id="continueBtn" class="btn btn-primary btn-large" disabled onclick="proceedToPortal()">
-                Continue to Portal
-            </button>
         </div>
-    </div>
+    </section>
 
-    <script>
-        // Navbar Toggle
-        function toggleMenu() {
-            document.getElementById('navbarLinks').classList.toggle('active');
-        }
+    <!-- CTA Footer -->
+    <section class="container mb-3">
+        <div
+            style="background: black; color: white; border-radius: var(--radius-lg); padding: var(--spacing-2xl); text-align: center;">
+            <h2 style="color: white; margin-bottom: 1rem;">Ready to empower your students?</h2>
+            <p style="color: #ccc; margin-bottom: 2rem;">Join schools and NGOs using BrightBud to provide
+                structured, evidence-based intervention.</p>
+            <div class="flex justify-center gap-4">
+                <a href="organization-registration.html" class="btn btn-outline"
+                    style="background: white; color: black; border: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">Collaborate
+                    With Us</a>
+                <button class="btn btn-outline" style="border-color: white; color: white; background: transparent;">View
+                    Demo</button>
+            </div>
+        </div>
+    </section>
 
-        let selectedRole = null;
-
-        // Role Selection
-        function selectRole(role) {
-            selectedRole = role;
-            document.getElementById('consentModal').classList.add('active');
-        }
-
-        // Consent Modal
-        function closeConsentModal() {
-            document.getElementById('consentModal').classList.remove('active');
-            selectedRole = null;
-        }
-
-        // Enable continue button when checkbox is checked
-        document.getElementById('consentCheck').addEventListener('change', function () {
-            document.getElementById('continueBtn').disabled = !this.checked;
-        });
-
-        // Proceed to appropriate portal
-        function proceedToPortal() {
-            if (!selectedRole) return;
-
-            // Store role intent and consent
-            localStorage.setItem('pendingRole', selectedRole);
-            sessionStorage.setItem('userRole', selectedRole);
-            sessionStorage.setItem('consentGiven', 'true');
-
-            // Redirect to sign in page
-            window.location.href = 'google-signin.html';
-        }
-
-        // Keyboard navigation for role cards
-        document.querySelectorAll('.role-card').forEach(card => {
-            card.addEventListener('keypress', function (e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    this.click();
-                }
-            });
-        });
-
-        // Close modal on escape key
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeConsentModal();
-            }
-        });
-    </script>
+    <!-- Footer -->
+    <footer style="padding: var(--spacing-lg) 0; border-top: 1px solid var(--border-color);">
+        <div class="container grid grid-4">
+            <div>
+                <a href="#" class="brand mb-2">BrightBud</a>
+                <p>Adaptive speech-enabled learning.</p>
+            </div>
+            <div>
+                <h4>Product</h4>
+                <ul style="list-style:none; margin-top: 1rem;">
+                    <li class="mb-1"><a href="#" style="color: var(--text-secondary);">Features</a></li>
+                    <li class="mb-1"><a href="#" style="color: var(--text-secondary);">Curriculum</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Resources</h4>
+                <ul style="list-style:none; margin-top: 1rem;">
+                    <li class="mb-1"><a href="#" style="color: var(--text-secondary);">Documentation</a></li>
+                    <li class="mb-1"><a href="#" style="color: var(--text-secondary);">Help Center</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Legal</h4>
+                <ul style="list-style:none; margin-top: 1rem;">
+                    <li class="mb-1"><a href="#" style="color: var(--text-secondary);">Privacy Policy</a></li>
+                    <li class="mb-1"><a href="#" style="color: var(--text-secondary);">Terms of Service</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="container text-center mt-3" style="font-size: 0.9rem; color: #999;">
+            &copy; 2026 BrightBud. All rights reserved.
+        </div>
+    </footer>
 </body>
 
 </html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - BrightBud</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body style="min-height: 100vh; display: flex; flex-direction: column;">
+
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="brand">
+                <i class="fas fa-seedling"></i> BrightBud
+            </a>
+            <a href="login.html" class="btn btn-outline">Log In</a>
+        </div>
+    </nav>
+
+    <div
+        style="flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg-primary); padding: var(--spacing-lg);">
+        <div class="card" style="max-width: 800px; width: 100%;">
+            <div class="text-center mb-4">
+                <i class="fas fa-user-graduate" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                <h2>Student Registration</h2>
+                <p>Create your learning account</p>
+            </div>
+
+            <div id="error-alert"
+                style="display:none; color: var(--error-text); background: var(--error-bg); padding: 1rem; margin-bottom: 1rem; border-radius: var(--radius-sm); text-align: center;">
+            </div>
+
+            <form id="student-register-form">
+
+                <h4 class="mb-2">Student Details</h4>
+                <div class="grid grid-2 mb-3">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="fullName" required placeholder="e.g. Alex Smith">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="email" required placeholder="alex@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" id="dob" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" required placeholder="Min 8 chars">
+                    </div>
+                </div>
+
+                <div class="grid grid-2 mb-4">
+                    <div class="form-group">
+                        <label>School / Organization</label>
+                        <select id="organization" required>
+                            <option value="">Select your school...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Class Teacher</label>
+                        <select id="teacher" required disabled>
+                            <option value="">Select organization first...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h4 class="mb-2">Parent / Guardian Details</h4>
+                <div class="form-group mb-3">
+                    <label>Family Structure</label>
+                    <select id="parentStructure" onchange="toggleParentFields()">
+                        <option value="SINGLE_PARENT">Single Parent / Guardian</option>
+                        <option value="BOTH_PARENTS">Two Parents / Guardians</option>
+                    </select>
+                </div>
+
+                <div id="parents-container" class="mb-4">
+                    <!-- Parent 1 -->
+                    <div class="mb-3"
+                        style="background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-md);">
+                        <h5 class="mb-2">Primary Guardian</h5>
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label>Name</label>
+                                <input type="text" class="p1-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Role</label>
+                                <select class="p1-role" required>
+                                    <option value="MOTHER">Mother</option>
+                                    <option value="FATHER">Father</option>
+                                    <option value="GUARDIAN">Guardian</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" class="p1-email" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="tel" class="p1-phone" required pattern="[0-9]{10}">
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>Create Parent Password</label>
+                                <input type="password" class="p1-pass" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parent 2 -->
+                    <div id="parent2"
+                        style="display: none; background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-md);">
+                        <h5 class="mb-2">Secondary Guardian</h5>
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label>Name</label>
+                                <input type="text" class="p2-name">
+                            </div>
+                            <div class="form-group">
+                                <label>Role</label>
+                                <select class="p2-role">
+                                    <option value="FATHER">Father</option>
+                                    <option value="MOTHER">Mother</option>
+                                    <option value="GUARDIAN">Guardian</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" class="p2-email">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="tel" class="p2-phone" pattern="[0-9]{10}">
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>Create Parent Password</label>
+                                <input type="password" class="p2-pass">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full">Complete Registration</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const orgSelect = document.getElementById('organization');
+        const teacherSelect = document.getElementById('teacher');
+
+        // Fetch Organizations
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('http://localhost:8080/api/v1/organizations/public');
+                if (response.ok) {
+                    const orgs = await response.json();
+                    orgSelect.innerHTML = '<option value="">Select your school...</option>';
+                    orgs.forEach(org => {
+                        const option = document.createElement('option');
+                        option.value = org.id;
+                        option.textContent = `${org.name} (${org.type.replace('_', ' ')})`;
+                        orgSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading organizations:', error);
+            }
+        });
+
+        // Fetch Teachers when Org changes
+        orgSelect.addEventListener('change', async () => {
+            const orgId = orgSelect.value;
+            teacherSelect.innerHTML = '<option value="">Loading teachers...</option>';
+            teacherSelect.disabled = true;
+
+            if (!orgId) {
+                teacherSelect.innerHTML = '<option value="">Select organization first...</option>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:8080/api/v1/organizations/${orgId}/teachers/public`);
+                if (response.ok) {
+                    const teachers = await response.json();
+                    teacherSelect.innerHTML = '<option value="">Select your class teacher...</option>';
+                    teachers.forEach(teacher => {
+                        const option = document.createElement('option');
+                        option.value = teacher.id; // TeacherProfile ID
+                        option.textContent = teacher.fullName;
+                        teacherSelect.appendChild(option);
+                    });
+                    teacherSelect.disabled = false;
+                } else {
+                    teacherSelect.innerHTML = '<option value="">No teachers found</option>';
+                    teacherSelect.disabled = true;
+                }
+            } catch (error) {
+                console.error('Error loading teachers:', error);
+                teacherSelect.innerHTML = '<option value="">Error loading teachers</option>';
+            }
+        });
+
+        // Toggle Parent Fields
+        function toggleParentFields() {
+            const structure = document.getElementById('parentStructure').value;
+            const p2Section = document.getElementById('parent2');
+            const p2Inputs = p2Section.querySelectorAll('input, select');
+
+            if (structure === 'BOTH_PARENTS') {
+                p2Section.style.display = 'block';
+                p2Inputs.forEach(input => input.required = true);
+            } else {
+                p2Section.style.display = 'none';
+                p2Inputs.forEach(input => input.required = false);
+            }
+        }
+
+        // Form Submit
+        document.getElementById('student-register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const errorAlert = document.getElementById('error-alert');
+            const submitBtn = e.target.querySelector('button');
+
+            const structure = document.getElementById('parentStructure').value;
+            const parents = [];
+
+            // Parent 1
+            parents.push({
+                name: document.querySelector('.p1-name').value,
+                email: document.querySelector('.p1-email').value,
+                phone: document.querySelector('.p1-phone').value,
+                roleType: document.querySelector('.p1-role').value,
+                password: document.querySelector('.p1-pass').value
+            });
+
+            // Parent 2
+            if (structure === 'BOTH_PARENTS') {
+                parents.push({
+                    name: document.querySelector('.p2-name').value,
+                    email: document.querySelector('.p2-email').value,
+                    phone: document.querySelector('.p2-phone').value,
+                    roleType: document.querySelector('.p2-role').value,
+                    password: document.querySelector('.p2-pass').value
+                });
+            }
+
+            const requestBody = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                dateOfBirth: document.getElementById('dob').value,
+                password: document.getElementById('password').value,
+                teacherId: document.getElementById('teacher').value,
+                parentStructure: structure,
+                parents: parents
+            };
+
+            errorAlert.style.display = 'none';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Registering Family...';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/v1/auth/register/student', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Auto-login logic
+                    sessionStorage.setItem('authToken', data.token); // Consistent with other files using sessionStorage
+                    sessionStorage.setItem('user', JSON.stringify(data.user));
+
+                    alert('Registration successful!');
+                    window.location.href = 'student-dashboard.html';
+                } else {
+                    throw new Error(data.message || 'Registration failed');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                errorAlert.textContent = error.message;
+                errorAlert.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Complete Registration';
+            }
+        });
+    </script>
+</body>
+
+</html>

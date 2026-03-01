@@ -23,14 +23,14 @@ public class ReadingService {
 
     /**
      * Get AI-suggested reading content for student
+     * Note: Language preference can be added back to StudentProfile if needed
      */
     public ReadingPattern getNextReadingPattern(UUID studentId, String difficultyLevel) {
         var student = userRepository.findById(studentId)
                 .orElseThrow(() -> new RuntimeException("Student not found"));
 
-        // Get student's language preference
-        String language = student.getStudentProfile() != null ? student.getStudentProfile().getPreferredLanguage()
-                : "ta";
+        // Default language (can be parameterized or stored in StudentProfile later)
+        String language = "ta"; // Tamil as default
 
         // Find existing patterns or create new one
         var patterns = readingPatternRepository.findByDifficultyLevelAndLanguageAndIsActiveTrue(

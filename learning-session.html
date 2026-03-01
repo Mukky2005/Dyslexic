@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Learning Session - BrightBud</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="speech-styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         .session-container {
@@ -208,130 +209,107 @@
                 <span>Hint</span>
             </button>
         </div>
-    </div>
 
-    <script>
-        // Sample lesson data
-        const lessonsEn = [
-            {
-                type: 'reading',
-                title: 'Phonetic Reading Practice',
-                content: 'The cat sat on the mat. The cat was happy.',
-                instruction: 'Read this sentence out loud. Take your time!',
-                hint: 'Try reading one word at a time.',
-                visual: null
-            },
-            {
-                type: 'spelling',
-                title: 'Spelling Practice',
-                content: 'friend',
-                instruction: 'Listen to the word and spell it correctly.',
-                hint: 'Think about the sounds you hear.',
-                visual: null
-            },
-            {
-                type: 'comprehension',
-                title: 'Understanding',
-                content: 'The dog ran to the park. It played with a ball.',
-                instruction: 'What did the dog do?',
-                options: ['Ran to the park', 'Went home', 'Ate food', 'Slept'],
-                correct: 'Ran to the park',
-                hint: 'Look at the first sentence.',
-                visual: null
-            }
-        ];
+        <!-- Import Speech Service -->
+        <script src="speech-service.js"></script>
 
-        const lessonsTa = [
-            {
-                type: 'reading',
-                title: 'ஒலியியல் வாசிப்பு பயிற்சி (Phonetic Reading)',
-                content: 'அக்கா கடைக்கு சென்றார். அவர் இனிப்பு வாங்கினார்.',
-                instruction: 'இந்த வாக்கியத்தை சத்தமாக வாசிக்கவும்.',
-                hint: 'ஒரு நேரத்தில் ஒரு வார்த்தையை வாசிக்க முயற்சிக்கவும்.',
-                visual: null
-            },
-            {
-                type: 'spelling',
-                title: 'எழுத்து பயிற்சி (Spelling)',
-                content: 'வணக்கம்',
-                instruction: 'வார்த்தையைக் கேட்டு சரியாக எழுதவும்.',
-                hint: 'கேட்கும் ஒலிகளைக் கவனியுங்கள்.',
-                visual: null
-            },
-            {
-                type: 'comprehension',
-                title: 'புரிதல் (Understanding)',
-                content: 'புலி காட்டில் வாழும். அது வேகமாக ஓடும்.',
-                instruction: 'புலி எங்கு வாழும்?',
-                options: ['காட்டில்', 'வீட்டில்', 'நகரத்தில்', 'கடலில்'],
-                correct: 'காட்டில்',
-                hint: 'முதல் வாக்கியத்தைப் பாருங்கள்.',
-                visual: null
-            }
-        ];
+        <!-- Import Activity Questions Database -->
+        <script src="activity-questions.js"></script>
 
-        // State
-        let lessons = lessonsEn;
-        let sessionId = null;
+        <script>
+            // Sample lesson data - NOW REPLACED BY ACTIVITY-SPECIFIC QUESTIONS
+            // This is kept as fallback only
+            const fallbackLessonsEn = [
+                {
+                    type: 'reading',
+                    title: 'Phonetic Reading Practice',
+                    content: 'The cat sat on the mat. The cat was happy.',
+                    instruction: 'Read this sentence out loud. Take your time!',
+                    hint: 'Try reading one word at a time.',
+                    visual: null
+                }
+            ];
 
-        let currentStep = 0;
-        let audioEnabled = false;
-        let visualEnabled = false;
+            // State
+            let lessons = [];
+            let sessionId = null;
+            let currentStep = 0;
+            let audioEnabled = false;
+            let visualEnabled = false;
 
-        // Initialize session
-        window.addEventListener('DOMContentLoaded', async function () {
-            const profile = JSON.parse(sessionStorage.getItem('studentProfile') || '{}');
-            if (profile.language === 'ta') {
-                lessons = lessonsTa;
-                document.documentElement.lang = 'ta';
-            } else {
-                lessons = lessonsEn;
-            }
+            // Initialize session
+            window.addEventListener('DOMContentLoaded', async function () {
+                const profile = JSON.parse(sessionStorage.getItem('studentProfile') || '{}');
+                const activityType = sessionStorage.getItem('activityType') || 'reading';
+                const language = profile.language === 'ta' ? 'ta' : 'en';
 
-            // Start Session via API
-            const user = JSON.parse(sessionStorage.getItem('user'));
-            const token = sessionStorage.getItem('authToken');
+                // Load activity-specific questions
+                if (typeof getActivityQuestions === 'function') {
+                    lessons = getActivityQuestions(activityType, language);
+                    console.log(`Loaded ${lessons.length} questions for ${activityType} in ${language}`);
+                } else {
+                    console.error('Activity questions not loaded, using fallback');
+                    lessons = fallbackLessonsEn;
+                }
 
-            if (user && user.id) {
-                try {
-                    const response = await fetch('http://localhost:8080/api/learning/session/start', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${token}`
-                        },
-                        body: JSON.stringify({
-                            studentId: user.id,
-                            moduleName: 'Adaptive Learning Session'
-                        })
-                    });
-                    if (response.ok) {
-                        const data = await response.json();
-                        sessionId = data.id;
-                    }
-                } catch (e) { console.error("Session start failed", e); }
-            }
+                // Set document language
+                if (language === 'ta') {
+                    document.documentElement.lang = 'ta';
+                }
 
-            loadLesson();
-        });
+                // Start Session via API
+                const user = JSON.parse(sessionStorage.getItem('user'));
+                const token = sessionStorage.getItem('authToken');
 
-        function loadLesson() {
-            const lesson = lessons[currentStep];
-            const container = document.getElementById('lessonContent');
+                if (user && user.id) {
+                    try {
+                        const response = await fetch('http://localhost:8080/api/learning/session/start', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                studentId: user.id,
+                                moduleName: 'Adaptive Learning Session'
+                            })
+                        });
+                        if (response.ok) {
+                            const data = await response.json();
+                            sessionId = data.id;
+                        }
+                    } catch (e) { console.error("Session start failed", e); }
+                }
 
-            document.getElementById('lessonTitle').textContent = lesson.title;
-            document.getElementById('progressText').textContent = `Step ${currentStep + 1} of ${lessons.length}`;
-            document.getElementById('progressFill').style.width = `${((currentStep + 1) / lessons.length) * 100}%`;
+                // Initialize Speech Service
+                if (typeof speechService !== 'undefined') {
+                    const profile = JSON.parse(sessionStorage.getItem('studentProfile') || '{}');
+                    const lang = profile.language === 'ta' ? 'ta-IN' : 'en-US';
+                    speechService.setLanguage(lang);
+                    speechService.setSpeechRate(0.75); // Slower for dyslexic learners
+                    console.log('Speech service initialized:', speechService.checkSupport());
+                }
 
-            let html = `
+                loadLesson();
+            });
+
+            function loadLesson() {
+                const lesson = lessons[currentStep];
+                const container = document.getElementById('lessonContent');
+
+                document.getElementById('lessonTitle').textContent = lesson.title;
+                document.getElementById('progressText').textContent = `Step ${currentStep + 1} of ${lessons.length}`;
+                document.getElementById('progressFill').style.width = `${((currentStep + 1) / lessons.length) * 100}%`;
+
+                let html = `
                 <h2>${lesson.title}</h2>
                 <div class="task-instruction">
                     <p><strong>${lesson.instruction}</strong></p>
                 </div>
             `;
 
-            if (lesson.type === 'reading') {
-                html += `
+                if (lesson.type === 'reading') {
+                    html += `
                     <div class="text-display" id="readingText">
                         ${lesson.content}
                     </div>
@@ -341,8 +319,8 @@
                         </button>
                     </div>
                 `;
-            } else if (lesson.type === 'spelling') {
-                html += `
+                } else if (lesson.type === 'spelling') {
+                    html += `
                     <div class="audio-player" style="text-align: center; margin: var(--spacing-lg) 0;">
                         <button class="play-button" onclick="playWord()" style="width: 80px; height: 80px; border-radius: 50%; background: var(--accent-primary); color: white; border: none; font-size: 32px; cursor: pointer;">
                             <i class="fas fa-play"></i>
@@ -358,16 +336,17 @@
                         </button>
                     </div>
                 `;
-            } else if (lesson.type === 'comprehension') {
-                html += `
+                } else if (lesson.type === 'comprehension') {
+                    html += `
                     <div class="text-display">
                         ${lesson.content}
                     </div>
-                    <div class="word-options">
-                        ${lesson.options.map(option => `
-                            <div class="word-option" onclick="selectOption('${option}')">
-                                ${option}
-                            </div>
+                    <div class="word-options" style="display: flex; flex-direction: column; align-items: flex-start; gap: 1rem;">
+                        ${lesson.options.map((opt, idx) => `
+                            <label class="checkbox-option" style="font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                                <input type="radio" name="compOption" value="${opt}" onchange="selectRadioOption('${opt}')">
+                                ${opt}
+                            </label>
                         `).join('')}
                     </div>
                     <div class="task-actions">
@@ -376,160 +355,386 @@
                         </button>
                     </div>
                 `;
+                } else if (lesson.type === 'listening' || lesson.type === 'soundMatching') {
+                    html += `
+                    <div class="audio-player" style="text-align: center; margin: var(--spacing-lg) 0;">
+                        <button class="play-button" onclick="playAudioContent()" style="width: 80px; height: 80px; border-radius: 50%; background: var(--accent-primary); color: white; border: none; font-size: 32px; cursor: pointer;">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <p style="margin-top: var(--spacing-md); color: var(--text-secondary);">
+                            Click to listen
+                        </p>
+                    </div>
+                    <div class="word-options" style="display: flex; flex-direction: column; align-items: flex-start; gap: 1rem;">
+                        ${lesson.options.map((opt, idx) => `
+                            <label class="checkbox-option" style="font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                                <input type="radio" name="listeningOption" value="${opt}" onchange="selectRadioOption('${opt}')">
+                                ${opt}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn btn-primary btn-large" id="submitBtn" onclick="checkAnswer()" disabled>
+                            Submit Answer <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+                `;
+                } else if (lesson.type === 'sequenceRecall') {
+                    html += `
+                    <div class="sequence-display" id="sequenceDisplay" style="font-size: 48px; text-align: center; padding: var(--spacing-xl); background: #F8F9FA; border-radius: var(--radius-md); margin: var(--spacing-lg) 0;">
+                        ${lesson.content}
+                    </div>
+                    <input type="text" class="exercise-input" id="sequenceInput" placeholder="Type the sequence here" autocomplete="off" style="display: none;">
+                    <div class="task-actions" id="sequenceActions" style="display: none;">
+                        <button class="btn btn-primary btn-large" onclick="checkSequence()">
+                            Check Answer <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                `;
+                } else if (lesson.type === 'patternRecognition') {
+                    html += `
+                    <div class="text-display" style="font-size: 64px; text-align: center;">
+                        ${lesson.content}
+                    </div>
+                    <div class="word-options" style="display: flex; flex-direction: column; align-items: flex-start; gap: 1rem;">
+                        ${lesson.options.map((opt, idx) => `
+                            <label class="checkbox-option" style="font-size: 3rem; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+                                <input type="radio" name="patternOption" value="${opt}" onchange="selectRadioOption('${opt}')">
+                                ${opt}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn btn-primary btn-large" id="submitBtn" onclick="checkAnswer()" disabled>
+                            Submit Answer <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+                `;
+                } else if (lesson.type === 'instructionMemory') {
+                    html += `
+                    <div class="text-display">
+                        ${lesson.content}
+                    </div>
+                    <div class="word-options" id="shapeOptions">
+                        ${lesson.shapes.map(shape => `
+                            <div class="word-option" onclick="selectShape('${shape}')">
+                                <i class="fas fa-${shape === 'circle' ? 'circle' : shape === 'square' ? 'square' : shape === 'triangle' ? 'play' : 'star'}" style="font-size: 32px;"></i>
+                                <div style="margin-top: 8px;">${shape}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn btn-primary btn-large" onclick="checkShapeSequence()">
+                            Done <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+                `;
+                }
+
+                container.innerHTML = html;
+
+                // Enable speech features after rendering
+                if (typeof speechService !== 'undefined') {
+                    // Enable TTS for reading passages
+                    if (lesson.type === 'reading') {
+                        const readingText = document.getElementById('readingText');
+                        if (readingText) {
+                            // Auto-read on load
+                            setTimeout(() => {
+                                speechService.speak(lesson.content).catch(err => console.error('TTS error:', err));
+                            }, 500);
+                        }
+                    }
+
+                    // Enable STT for spelling inputs
+                    if (lesson.type === 'spelling') {
+                        const spellingInput = document.getElementById('spellingInput');
+                        if (spellingInput) {
+                            spellingInput.parentElement.style.position = 'relative';
+                            speechService.enableSTTForInput(spellingInput);
+                        }
+                    }
+
+                    // Enable STT for sequence recall inputs
+                    if (lesson.type === 'sequenceRecall') {
+                        setTimeout(() => {
+                            const sequenceInput = document.getElementById('sequenceInput');
+                            if (sequenceInput) {
+                                sequenceInput.parentElement.style.position = 'relative';
+                                speechService.enableSTTForInput(sequenceInput);
+                            }
+                        }, 5100); // After sequence disappears
+                    }
+                }
+
+                // Auto-play audio if enabled
+                if (audioEnabled) {
+                    setTimeout(readAloud, 500);
+                }
             }
 
-            container.innerHTML = html;
+            let selectedOption = null;
 
-            // Auto-play audio if enabled
-            if (audioEnabled) {
-                setTimeout(readAloud, 500);
+            function selectRadioOption(option) {
+                selectedOption = option;
+                const submitBtn = document.getElementById('submitBtn');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                }
             }
-        }
 
-        let selectedOption = null;
+            function checkAnswer() {
+                const lesson = lessons[currentStep];
+                const isCorrect = selectedOption === lesson.correct;
 
-        function selectOption(option) {
-            document.querySelectorAll('.word-option').forEach(opt => {
-                opt.classList.remove('selected');
-            });
-            event.target.classList.add('selected');
-            selectedOption = option;
-            document.getElementById('submitBtn').disabled = false;
-        }
+                showFeedback(isCorrect ? 'Great job! That\'s correct!' : 'Let\'s try again together.');
 
-        function checkAnswer() {
-            const lesson = lessons[currentStep];
-            const isCorrect = selectedOption === lesson.correct;
-
-            showFeedback(isCorrect ? 'Great job! That\'s correct!' : 'Let\'s try again together.');
-
-            if (isCorrect) {
-                setTimeout(completeStep, 2000);
+                if (isCorrect) {
+                    setTimeout(completeStep, 2000);
+                } else {
+                    logErrorToBackend('COMPREHENSION', lesson.content, selectedOption, lesson.correct);
+                }
             }
-        }
 
-        function playWord() {
-            const lesson = lessons[currentStep];
-            const utterance = new SpeechSynthesisUtterance(lesson.content);
-            utterance.rate = 0.8;
-            speechSynthesis.speak(utterance);
-        }
-
-        function checkSpelling() {
-            const input = document.getElementById('spellingInput').value.toLowerCase();
-            const lesson = lessons[currentStep];
-            const isCorrect = input === lesson.content.toLowerCase();
-
-            showFeedback(isCorrect ? 'Excellent spelling!' : 'Good try! Let\'s practice this word again.');
-
-            if (isCorrect) {
-                setTimeout(completeStep, 2000);
+            function playWord() {
+                const lesson = lessons[currentStep];
+                if (typeof speechService !== 'undefined') {
+                    speechService.speak(lesson.content, { rate: 0.75 }).catch(err => console.error('TTS error:', err));
+                } else {
+                    // Fallback to native API
+                    const utterance = new SpeechSynthesisUtterance(lesson.content);
+                    utterance.rate = 0.8;
+                    speechSynthesis.speak(utterance);
+                }
             }
-        }
 
-        function completeStep() {
-            currentStep++;
+            function checkSpelling() {
+                const input = document.getElementById('spellingInput').value.toLowerCase();
+                const lesson = lessons[currentStep];
+                const isCorrect = input === lesson.content.toLowerCase();
 
-            if (currentStep >= lessons.length) {
-                finishSession();
-            } else {
+                showFeedback(isCorrect ? 'Excellent spelling!' : 'Good try! Let\'s practice this word again.');
+
+                if (isCorrect) {
+                    setTimeout(completeStep, 2000);
+                } else {
+                    logErrorToBackend('SPELLING', lesson.content, input, lesson.content);
+                }
+            }
+
+            function completeStep() {
+                currentStep++;
+
+                if (currentStep >= lessons.length) {
+                    finishSession();
+                } else {
+                    loadLesson();
+                }
+            }
+
+            async function finishSession() {
+                // End Session API
+                const user = JSON.parse(sessionStorage.getItem('user'));
+                const token = sessionStorage.getItem('authToken');
+
+                if (sessionId && user && token) {
+                    try {
+                        await fetch('http://localhost:8080/api/learning/session/end', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                sessionId: sessionId,
+                                status: 'COMPLETED',
+                                score: 100,
+                                durationMinutes: 15
+                            })
+                        });
+                    } catch (e) { console.error("Session end failed", e); }
+                }
+
+                alert('Congratulations! You completed the lesson!');
+                window.location.href = 'student-dashboard.html';
+            }
+
+            function toggleAudio() {
+                audioEnabled = !audioEnabled;
+                document.getElementById('audioBtn').classList.toggle('active');
+
+                if (audioEnabled) {
+                    readAloud();
+                } else {
+                    speechSynthesis.cancel();
+                }
+            }
+
+            function readAloud() {
+                const lesson = lessons[currentStep];
+                const utterance = new SpeechSynthesisUtterance(lesson.content);
+                utterance.rate = 0.9;
+                speechSynthesis.speak(utterance);
+            }
+
+            function toggleVisual() {
+                visualEnabled = !visualEnabled;
+                document.getElementById('visualBtn').classList.toggle('active');
+
+                if (visualEnabled) {
+                    alert('Visual aids would be displayed here (images, diagrams, etc.)');
+                }
+            }
+
+            function repeatContent() {
                 loadLesson();
             }
-        }
 
-        async function finishSession() {
-            // End Session API
-            const user = JSON.parse(sessionStorage.getItem('user'));
-            const token = sessionStorage.getItem('authToken');
+            function showHint() {
+                const lesson = lessons[currentStep];
+                showFeedback(lesson.hint, 'info');
+            }
 
-            if (sessionId && user && token) {
+            function showFeedback(message, type = 'success') {
+                const container = document.getElementById('lessonContent');
+                const feedbackClass = type === 'success' ? 'feedback-message' : 'alert alert-info';
+
+                const feedback = document.createElement('div');
+                feedback.className = feedbackClass;
+                feedback.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'lightbulb'}" style="font-size: 24px;"></i>
+                <span>${message}</span>
+            `;
+
+                container.appendChild(feedback);
+
+                setTimeout(() => {
+                    feedback.remove();
+                }, 3000);
+            }
+
+            function pauseSession() {
+                if (confirm('Do you want to pause this lesson? Your progress will be saved.')) {
+                    window.location.href = 'student-dashboard.html';
+                }
+            }
+
+            // New handlers for additional question types
+            function playAudioContent() {
+                const lesson = lessons[currentStep];
+                if (typeof speechService !== 'undefined') {
+                    speechService.speak(lesson.content, { rate: 0.9 }).catch(err => console.error('TTS error:', err));
+                } else {
+                    const utterance = new SpeechSynthesisUtterance(lesson.content);
+                    utterance.rate = 0.9;
+                    speechSynthesis.speak(utterance);
+                }
+            }
+
+            function checkSequence() {
+                const input = document.getElementById('sequenceInput').value.trim();
+                const lesson = lessons[currentStep];
+                const isCorrect = input === lesson.content;
+
+                showFeedback(isCorrect ? 'Perfect! You remembered it!' : 'Good try! Let\'s practice again.');
+
+                if (isCorrect) {
+                    setTimeout(completeStep, 2000);
+                } else {
+                    logErrorToBackend('SEQUENCE', 'Memory Sequence', input, lesson.content);
+                }
+            }
+
+            let shapeSequence = [];
+
+            function selectShape(shape) {
+                shapeSequence.push(shape);
+                event.target.style.opacity = '0.5';
+                event.target.style.pointerEvents = 'none';
+            }
+
+            function checkShapeSequence() {
+                const lesson = lessons[currentStep];
+                const isCorrect = JSON.stringify(shapeSequence) === JSON.stringify(lesson.correctSequence);
+
+                showFeedback(isCorrect ? 'Excellent! You followed the instructions perfectly!' : 'Let\'s try again. Remember the order!');
+
+                if (isCorrect) {
+                    setTimeout(completeStep, 2000);
+                } else {
+                    logErrorToBackend('INSTRUCTION', lesson.content, shapeSequence.join(','), lesson.correctSequence.join(','));
+                    shapeSequence = [];
+                    setTimeout(() => {
+                        document.querySelectorAll('.word-option').forEach(opt => {
+                            opt.style.opacity = '1';
+                            opt.style.pointerEvents = 'auto';
+                        });
+                    }, 2000);
+                }
+            }
+
+            // Attach listeners for sequence recall
+            function attachSequenceListener() {
+                const display = document.getElementById('sequenceDisplay');
+                if (display) {
+                    setTimeout(() => {
+                        display.style.display = 'none';
+                        const input = document.getElementById('sequenceInput');
+                        const actions = document.getElementById('sequenceActions');
+                        if (input) {
+                            input.style.display = 'block';
+                            input.focus();
+                        }
+                        if (actions) actions.style.display = 'flex';
+                    }, 5000);
+                }
+            }
+
+            // Update loadLesson to attach listeners
+            const originalLoadLesson = loadLesson;
+            loadLesson = function () {
+                originalLoadLesson();
+                const lesson = lessons[currentStep];
+                if (lesson.type === 'sequenceRecall') {
+                    attachSequenceListener();
+                }
+                if (lesson.type === 'instructionMemory') {
+                    shapeSequence = [];
+                }
+            };
+
+            function exitSession() {
+                if (confirm('Are you sure you want to exit? Your progress will be saved.')) {
+                    window.location.href = 'student-dashboard.html';
+                }
+            }
+
+            async function logErrorToBackend(type, context, input, expected) {
+                const user = JSON.parse(sessionStorage.getItem('user'));
+                const token = sessionStorage.getItem('authToken');
+                if (!user || !sessionId || !token) return;
+
                 try {
-                    await fetch('http://localhost:8080/api/learning/session/end', {
+                    await fetch('http://localhost:8080/api/learning/error', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'Authorization': `Bearer ${token}`
                         },
                         body: JSON.stringify({
+                            studentId: user.id,
                             sessionId: sessionId,
-                            status: 'COMPLETED',
-                            score: 100,
-                            durationMinutes: 15
+                            errorType: type,
+                            context: context.substring(0, 490),
+                            userInput: input.substring(0, 95),
+                            expectedInput: expected.substring(0, 95)
                         })
                     });
-                } catch (e) { console.error("Session end failed", e); }
+                } catch (e) {
+                    console.error("Failed to log error", e);
+                }
             }
-
-            alert('Congratulations! You completed the lesson!');
-            window.location.href = 'student-dashboard.html';
-        }
-
-        function toggleAudio() {
-            audioEnabled = !audioEnabled;
-            document.getElementById('audioBtn').classList.toggle('active');
-
-            if (audioEnabled) {
-                readAloud();
-            } else {
-                speechSynthesis.cancel();
-            }
-        }
-
-        function readAloud() {
-            const lesson = lessons[currentStep];
-            const utterance = new SpeechSynthesisUtterance(lesson.content);
-            utterance.rate = 0.9;
-            speechSynthesis.speak(utterance);
-        }
-
-        function toggleVisual() {
-            visualEnabled = !visualEnabled;
-            document.getElementById('visualBtn').classList.toggle('active');
-
-            if (visualEnabled) {
-                alert('Visual aids would be displayed here (images, diagrams, etc.)');
-            }
-        }
-
-        function repeatContent() {
-            loadLesson();
-        }
-
-        function showHint() {
-            const lesson = lessons[currentStep];
-            showFeedback(lesson.hint, 'info');
-        }
-
-        function showFeedback(message, type = 'success') {
-            const container = document.getElementById('lessonContent');
-            const feedbackClass = type === 'success' ? 'feedback-message' : 'alert alert-info';
-
-            const feedback = document.createElement('div');
-            feedback.className = feedbackClass;
-            feedback.innerHTML = `
-                <i class="fas fa-${type === 'success' ? 'check-circle' : 'lightbulb'}" style="font-size: 24px;"></i>
-                <span>${message}</span>
-            `;
-
-            container.appendChild(feedback);
-
-            setTimeout(() => {
-                feedback.remove();
-            }, 3000);
-        }
-
-        function pauseSession() {
-            if (confirm('Do you want to pause this lesson? Your progress will be saved.')) {
-                window.location.href = 'student-dashboard.html';
-            }
-        }
-
-        function exitSession() {
-            if (confirm('Are you sure you want to exit? Your progress will be saved.')) {
-                window.location.href = 'student-dashboard.html';
-            }
-        }
-    </script>
+        </script>
 </body>
 
 </html>

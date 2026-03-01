@@ -24,32 +24,59 @@ public class StudentProfile {
     private UUID id;
 
     @OneToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    @Column(name = "age_range", length = 10)
-    private String ageRange;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "teacher_id", nullable = false)
+    private TeacherProfile teacher;
 
-    @Column(length = 50)
-    private String grade;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "organization_id", nullable = false)
+    private Organization organization;
 
-    @Column(name = "preferred_language", length = 10)
-    private String preferredLanguage = "ta";
+    @Column(name = "date_of_birth", nullable = false)
+    private java.time.LocalDate dateOfBirth;
 
-    @Column(name = "comfort_modes", columnDefinition = "text[]")
-    private String[] comfortModes;
+    @Column(name = "age")
+    private Integer age; // Calculated from date_of_birth
+
+    @Column(name = "student_id_string", unique = true, length = 50)
+    private String studentIdString;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "dyslexia_level", length = 20)
+    private DyslexiaLevel dyslexiaLevel;
+
+    @Column(name = "dyslexia_severity_score", precision = 3, scale = 2)
+    private java.math.BigDecimal dyslexiaSeverityScore;
+
+    @Builder.Default
+    @Column(name = "learning_weeks")
+    private Integer learningWeeks = 0;
+
+    @Builder.Default
+    @Column(name = "consecutive_learning_days")
+    private Integer consecutiveLearningDays = 0;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    @Builder.Default
+    private StudentStatus status = StudentStatus.ACTIVE;
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "linked_parent_email")
-    private String linkedParentEmail;
-
-    @Column(name = "linked_parent_name")
-    private String linkedParentName;
-
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    public enum DyslexiaLevel {
+        NORMAL, LOW_LEVEL, MID_LEVEL, HIGH_LEVEL
+    }
+
+    public enum StudentStatus {
+        ACTIVE, INACTIVE
+    }
 }

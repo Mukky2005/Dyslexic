@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: akura_admin
       POSTGRES_PASSWORD: akura_secure_pass_2024
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: always

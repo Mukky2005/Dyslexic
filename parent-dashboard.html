@@ -7,440 +7,621 @@
     <title>Parent Dashboard - BrightBud</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        .parent-dashboard {
+        .layout-wrapper {
+            display: flex;
             min-height: 100vh;
-            background: var(--bg-primary);
         }
 
-        .dashboard-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+        .sidebar {
+            width: 250px;
+            border-right: 1px solid var(--border-color);
+            padding: var(--spacing-lg) var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            background: white;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
             padding: var(--spacing-xl);
+            background: var(--bg-primary);
+            overflow-y: auto;
         }
 
-        .header-content {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .child-selector {
-            background: rgba(255, 255, 255, 0.2);
-            padding: var(--spacing-md);
-            border-radius: var(--radius-md);
-            display: inline-flex;
+        .nav-item {
+            display: flex;
             align-items: center;
             gap: var(--spacing-sm);
-            margin-top: var(--spacing-md);
-            backdrop-filter: blur(10px);
-        }
-
-        .dashboard-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: var(--spacing-xl);
-        }
-
-        .summary-card {
-            background: white;
-            border-radius: var(--radius-lg);
-            padding: var(--spacing-xl);
-            margin-bottom: var(--spacing-lg);
-            box-shadow: var(--shadow-md);
-        }
-
-        .summary-header {
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-md);
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .summary-icon {
-            width: 64px;
-            height: 64px;
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            padding: var(--spacing-sm);
+            color: var(--text-secondary);
             border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 32px;
+            margin-bottom: var(--spacing-xs);
+            text-decoration: none;
+            transition: all 0.2s;
         }
 
-        .trend-indicator {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 4px 12px;
-            border-radius: var(--radius-sm);
-            font-size: 14px;
+        .nav-item.active {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
             font-weight: 500;
         }
 
-        .trend-up {
-            background: #E8F5E9;
-            color: #2E7D32;
+        .nav-item:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
         }
 
-        .trend-down {
-            background: #FFEBEE;
-            color: #C62828;
-        }
-
-        .trend-stable {
-            background: #E3F2FD;
-            color: #1565C0;
-        }
-
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: var(--spacing-md);
-            margin-top: var(--spacing-lg);
-        }
-
-        .metric-card {
-            background: var(--bg-primary);
-            padding: var(--spacing-md);
-            border-radius: var(--radius-md);
-            text-align: center;
-        }
-
-        .metric-value {
-            font-size: 32px;
-            font-weight: bold;
-            color: var(--accent-primary);
-            margin: var(--spacing-sm) 0;
-        }
-
-        .metric-label {
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-
-        .help-at-home {
-            background: linear-gradient(135deg, #4A90E2, #50C878);
-            color: white;
-            border-radius: var(--radius-lg);
-            padding: var(--spacing-xl);
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .help-at-home h3 {
-            color: white;
-            margin-bottom: var(--spacing-md);
-        }
-
-        .help-list {
-            list-style: none;
-            padding: 0;
-        }
-
-        .help-list li {
-            padding: var(--spacing-sm) 0;
+        .user-footer {
+            margin-top: auto;
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             gap: var(--spacing-sm);
-        }
-
-        .help-list i {
-            margin-top: 4px;
-            font-size: 18px;
-        }
-
-        .weekly-report {
-            background: white;
-            border-radius: var(--radius-lg);
-            padding: var(--spacing-xl);
-            margin-bottom: var(--spacing-lg);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .report-section {
-            margin: var(--spacing-lg) 0;
-        }
-
-        .activity-timeline {
-            position: relative;
-            padding-left: var(--spacing-xl);
-        }
-
-        .timeline-item {
-            position: relative;
-            padding-bottom: var(--spacing-lg);
-        }
-
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            left: -24px;
-            top: 0;
-            width: 12px;
-            height: 12px;
-            background: var(--accent-primary);
-            border-radius: 50%;
-        }
-
-        .timeline-item::after {
-            content: '';
-            position: absolute;
-            left: -18px;
-            top: 12px;
-            width: 2px;
-            height: calc(100% - 12px);
-            background: var(--bg-primary);
-        }
-
-        .timeline-item:last-child::after {
-            display: none;
-        }
-
-        .timeline-date {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 4px;
-        }
-
-        .timeline-content {
-            background: var(--bg-primary);
-            padding: var(--spacing-sm) var(--spacing-md);
-            border-radius: var(--radius-sm);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--border-color);
         }
     </style>
 </head>
 
 <body>
-    <nav class="navbar">
-        <a href="index.html" class="navbar-brand">
-            <i class="fas fa-seedling"></i> BrightBud
-        </a>
-        <button class="navbar-toggle" onclick="toggleMenu()" aria-label="Toggle navigation">
-            <i class="fas fa-bars"></i>
-        </button>
-        <div class="navbar-links" id="navbarLinks">
-            <a href="parent-dashboard.html" class="nav-link">Dashboard</a>
-            <button class="user-profile" onclick="logout()">
-                <i class="fas fa-user-circle"></i> <span id="navUserName">Parent</span>
-            </button>
-        </div>
-    </nav>
-    <div class="parent-dashboard">
-        <!-- Header -->
-        <div class="dashboard-header">
-            <div class="header-content">
-                <h1>Parent Dashboard</h1>
-                <p style="opacity: 0.95; margin-top: var(--spacing-sm);">
-                    Track your child's learning journey and discover how to support them at home
-                </p>
-                <div class="child-selector">
-                    <i class="fas fa-user"></i>
-                    <select
-                        style="background: transparent; border: none; color: white; font-size: 16px; cursor: pointer;">
-                        <option>Amara Silva</option>
-                        <option>Kasun Silva</option>
-                    </select>
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="index.html" class="brand mb-3" style="padding-left: var(--spacing-sm);">
+                <i class="fas fa-book-open"></i> BrightBud
+            </a>
+
+            <nav style="display: flex; flex-direction: column;">
+                <a href="#" class="nav-item active" onclick="showSection('overview', this)">
+                    <i class="fas fa-th-large" style="width: 20px;"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('children', this)">
+                    <i class="fas fa-child" style="width: 20px;"></i> My Children
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('reports', this)">
+                    <i class="fas fa-chart-bar" style="width: 20px;"></i> Reports
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('settings', this)">
+                    <i class="fas fa-cog" style="width: 20px;"></i> Settings
+                </a>
+                <a href="login.html" class="nav-item mt-3" style="color: var(--error-text);">
+                    <i class="fas fa-sign-out-alt" style="width: 20px;"></i> Logout
+                </a>
+            </nav>
+
+            <div class="user-footer">
+                <div style="width: 32px; height: 32px; background: #eee; border-radius: 50%;">
+                    <img src="https://ui-avatars.com/api/?name=Parent+User&background=random" alt="User"
+                        style="border-radius: 50%; width: 100%;">
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 0.9rem; font-weight: 500;" id="navUserName">Parent</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">Family Account</div>
                 </div>
             </div>
-        </div>
+        </aside>
 
         <!-- Main Content -->
-        <div class="dashboard-content">
-            <!-- Weekly Summary -->
-            <div class="summary-card">
-                <div class="summary-header">
-                    <div class="summary-icon">
-                        <i class="fas fa-chart-line"></i>
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="section-overview" class="dashboard-section fade-in">
+                <div class="flex justify-between items-center mb-3">
+                    <div>
+                        <h1>Overview</h1>
+                        <p>Track learning progress and weekly insights.</p>
                     </div>
-                    <div style="flex: 1;">
-                        <h2>This Week's Progress</h2>
-                        <p style="color: var(--text-secondary);">
-                            Amara is making great progress!
-                            <span class="trend-indicator trend-up">
-                                <i class="fas fa-arrow-up"></i>
-                                15% improvement
-                            </span>
-                        </p>
-                    </div>
-                </div>
-
-                <div class="metrics-grid">
-                    <div class="metric-card">
-                        <i class="fas fa-book-open" style="font-size: 24px; color: var(--accent-primary);"></i>
-                        <div class="metric-value">12</div>
-                        <div class="metric-label">Lessons Completed</div>
-                    </div>
-
-                    <div class="metric-card">
-                        <i class="fas fa-clock" style="font-size: 24px; color: var(--accent-secondary);"></i>
-                        <div class="metric-value">3.5</div>
-                        <div class="metric-label">Hours Practiced</div>
-                    </div>
-
-                    <div class="metric-card">
-                        <i class="fas fa-fire" style="font-size: 24px; color: #FFA500;"></i>
-                        <div class="metric-value">7</div>
-                        <div class="metric-label">Day Streak</div>
-                    </div>
-
-                    <div class="metric-card">
-                        <i class="fas fa-star" style="font-size: 24px; color: #FFD700;"></i>
-                        <div class="metric-value">85%</div>
-                        <div class="metric-label">Accuracy Rate</div>
+                    <div class="flex gap-2">
+                        <select class="btn btn-outline" id="childSelector" style="min-width: 200px;"
+                            onchange="updateDashboard(this.value)">
+                            <option value="">Select Child...</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="openLinkModal()">
+                            <i class="fas fa-link"></i> Link Student
+                        </button>
                     </div>
                 </div>
-            </div>
 
-            <!-- How to Help at Home -->
-            <div class="help-at-home">
-                <h3><i class="fas fa-home"></i> How You Can Help at Home</h3>
-                <p style="opacity: 0.95; margin-bottom: var(--spacing-md);">
-                    Based on Amara's learning profile, here are personalized suggestions:
-                </p>
-                <ul class="help-list">
-                    <li>
-                        <i class="fas fa-check-circle"></i>
-                        <span><strong>Read together daily:</strong> Spend 15-20 minutes reading aloud together. Let
-                            Amara choose books she enjoys.</span>
-                    </li>
-                    <li>
-                        <i class="fas fa-check-circle"></i>
-                        <span><strong>Use audio books:</strong> Amara learns well through listening. Try audiobooks
-                            during car rides or before bed.</span>
-                    </li>
-                    <li>
-                        <i class="fas fa-check-circle"></i>
-                        <span><strong>Practice spelling with games:</strong> Make spelling fun with word games, puzzles,
-                            or writing stories together.</span>
-                    </li>
-                    <li>
-                        <i class="fas fa-check-circle"></i>
-                        <span><strong>Celebrate small wins:</strong> Praise effort and progress, not just results. Build
-                            confidence with encouragement.</span>
-                    </li>
-                    <li>
-                        <i class="fas fa-check-circle"></i>
-                        <span><strong>Create a quiet study space:</strong> Minimize distractions during learning time.
-                            Use good lighting and comfortable seating.</span>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Weekly Report -->
-            <div class="weekly-report">
-                <div class="section-header">
-                    <h2>Detailed Weekly Report</h2>
-                    <button class="btn btn-primary" onclick="downloadReport()">
-                        <i class="fas fa-download"></i>
-                        Download PDF
-                    </button>
-                </div>
-
-                <div class="report-section">
-                    <h3>Strengths This Week</h3>
-                    <div class="alert alert-success">
-                        <i class="fas fa-star icon"></i>
+                <!-- Weekly Loop Actions -->
+                <div id="weeklyLoopBanner" class="card mb-3"
+                    style="background: black; color: white; border: none; display: none;">
+                    <div class="flex justify-between items-center">
                         <div>
-                            <ul style="margin: 0; padding-left: var(--spacing-lg);">
-                                <li>Excellent progress in listening comprehension</li>
-                                <li>Improved reading fluency with audio support</li>
-                                <li>Consistent daily practice habits</li>
-                            </ul>
+                            <h3 style="color: white; margin-bottom: 0.5rem;">Weekly Parent Feedback</h3>
+                            <p style="color: #ccc; margin-bottom: 0;">Submit your 2-minute feedback to customize next
+                                week's learning.</p>
                         </div>
+                        <button class="btn btn-primary" style="background: white; color: black; border: none;">Start
+                            Feedback Loop</button>
                     </div>
                 </div>
 
-                <div class="report-section">
-                    <h3>Areas for Growth</h3>
-                    <div class="alert alert-info">
-                        <i class="fas fa-lightbulb icon"></i>
-                        <div>
-                            <ul style="margin: 0; padding-left: var(--spacing-lg);">
-                                <li>Spelling accuracy can improve with more practice</li>
-                                <li>Reading speed is developing well, continue current pace</li>
-                                <li>Memory exercises showing steady improvement</li>
-                            </ul>
+                <!-- Stats Grid -->
+                <div class="grid grid-4 mb-3">
+                    <div class="card">
+                        <div class="flex justify-between items-center mb-1">
+                            <span style="color: var(--text-secondary); font-size: 0.9rem;">Lessons</span>
+                            <i class="fas fa-book" style="color: #ccc;"></i>
                         </div>
+                        <h3 id="stat-lessons">0</h3>
+                        <span class="badge badge-low" id="stat-lessons-badge">+0 this week</span>
+                    </div>
+                    <div class="card">
+                        <div class="flex justify-between items-center mb-1">
+                            <span style="color: var(--text-secondary); font-size: 0.9rem;">Weeks Learned</span>
+                            <i class="fas fa-calendar-alt" style="color: #ccc;"></i>
+                        </div>
+                        <h3 id="stat-weeks">0</h3>
+                        <span class="badge badge-low">Progressing</span>
+                    </div>
+                    <div class="card">
+                        <div class="flex justify-between items-center mb-1">
+                            <span style="color: var(--text-secondary); font-size: 0.9rem;">Streak</span>
+                            <i class="fas fa-fire" style="color: #ccc;"></i>
+                        </div>
+                        <h3 id="stat-streak">0 Days</h3>
+                        <span class="badge badge-mid">Keep it up!</span>
+                    </div>
+                    <div class="card">
+                        <div class="flex justify-between items-center mb-1">
+                            <span style="color: var(--text-secondary); font-size: 0.9rem;">Status</span>
+                            <i class="fas fa-check-circle" style="color: #ccc;"></i>
+                        </div>
+                        <h3 id="stat-status" style="font-size: 1.25rem;">UNKNOWN</h3>
+                        <span class="badge badge-info" id="stat-status-badge">AI Monitored</span>
                     </div>
                 </div>
 
-                <div class="report-section">
-                    <h3>Recent Activity</h3>
-                    <div class="activity-timeline">
-                        <div class="timeline-item">
-                            <div class="timeline-date">Today, 4:30 PM</div>
-                            <div class="timeline-content">
-                                Completed "Phonetic Reading Practice" lesson with 90% accuracy
-                            </div>
+                <!-- Two Column Layout -->
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3>Recent Activity</h3>
+                        <div id="activity-list"
+                            style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                            <p style="color: var(--text-secondary);">Select a child to see recent activity.</p>
                         </div>
-                        <div class="timeline-item">
-                            <div class="timeline-date">Today, 3:45 PM</div>
-                            <div class="timeline-content">
-                                Practiced spelling exercises for 20 minutes
-                            </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>How to Help at Home</h3>
+                        <div id="home-help-content">
+                            <p style="font-size: 0.9rem;">Personalized tips will appear here based on progress.</p>
                         </div>
-                        <div class="timeline-item">
-                            <div class="timeline-date">Yesterday, 5:00 PM</div>
-                            <div class="timeline-content">
-                                Completed memory and sequencing activities
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-date">Yesterday, 4:15 PM</div>
-                            <div class="timeline-content">
-                                Finished reading comprehension lesson
-                            </div>
-                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- My Children Section -->
+            <section id="section-children" class="dashboard-section fade-in" style="display: none;">
+                <div class="flex justify-between items-center mb-3">
+                    <div>
+                        <h1>My Children</h1>
+                        <p>Manage and view details for all linked student accounts.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openLinkModal()">
+                        <i class="fas fa-plus"></i> Link New Child
+                    </button>
+                </div>
+
+                <div class="grid grid-3" id="childrenGrid">
+                    <!-- Child cards will be injected here -->
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="section-reports" class="dashboard-section fade-in" style="display: none;">
+                <div class="flex justify-between items-center mb-3">
+                    <div>
+                        <h1>AI Progress Reports</h1>
+                        <p>Deep insights into learning trends and cognitive improvements.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <select class="btn btn-outline" id="reportChildSelector" onchange="loadReport(this.value)">
+                            <option value="">Select Child...</option>
+                        </select>
+                        <button class="btn btn-outline" onclick="downloadReport()">
+                            <i class="fas fa-download"></i> Download PDF
+                        </button>
                     </div>
                 </div>
 
-                <div class="report-section">
-                    <h3>Teacher's Notes</h3>
-                    <div class="card" style="background: var(--bg-primary);">
-                        <p style="font-style: italic; color: var(--text-primary);">
-                            "Amara is showing wonderful progress this week! Her listening skills are excellent,
-                            and she's becoming more confident in her reading. I recommend continuing with audio-based
-                            learning at home. Keep up the great work!"
-                        </p>
-                        <p style="margin-top: var(--spacing-sm); color: var(--text-secondary); font-size: 14px;">
-                            — Ms. Perera, Learning Specialist
-                        </p>
+                <div class="card mb-3">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3>Learning Trend (Accuracy %)</h3>
+                        <div class="badge badge-low">Weekly Data</div>
+                    </div>
+                    <div style="height: 300px; width: 100%;">
+                        <canvas id="accuracyChart"></canvas>
                     </div>
                 </div>
+
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3>AI Insights</h3>
+                        <div id="ai-insights-content">
+                            <p style="color: var(--text-secondary);">Select a child to generate AI insights.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Feedback History</h3>
+                        <div id="feedback-history-list" style="max-height: 300px; overflow-y: auto;">
+                            <!-- Feedback history items -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="section-settings" class="dashboard-section fade-in" style="display: none;">
+                <h1>Settings</h1>
+                <p class="mb-3">Manage your account and notification preferences.</p>
+
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3>Profile Information</h3>
+                        <form style="margin-top: 1.5rem;">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="setting-name" value="Parent User">
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" id="setting-email" value="parent@example.com">
+                            </div>
+                            <button type="button" class="btn btn-primary">Update Profile</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3>Notifications</h3>
+                        <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+                            <label class="flex items-center gap-2" style="font-weight: 400; cursor: pointer;">
+                                <input type="checkbox" checked style="width: auto;"> Weekly AI Progress Digest
+                            </label>
+                            <label class="flex items-center gap-2" style="font-weight: 400; cursor: pointer;">
+                                <input type="checkbox" checked style="width: auto;"> Teacher Intervention Alerts
+                            </label>
+                            <label class="flex items-center gap-2" style="font-weight: 400; cursor: pointer;">
+                                <input type="checkbox" style="width: auto;"> Daily Practice Reminders
+                            </label>
+                            <button type="button" class="btn btn-outline mt-2">Save Preferences</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>loat
+    </div>
+
+    <!-- Link Student Modal -->
+    <div id="linkStudentModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="flex justify-between items-center mb-2">
+                <h3>Link Student Account</h3>
+                <button onclick="closeLinkModal()" class="btn btn-link"><i class="fas fa-times fa-lg"></i></button>
             </div>
 
-            <!-- Contact Section -->
-            <div class="card">
-                <h3>Need Support?</h3>
-                <p style="color: var(--text-secondary); margin-bottom: var(--spacing-md);">
-                    Have questions or concerns? We're here to help!
-                </p>
-                <div class="flex gap-md">
-                    <button class="btn btn-primary">
-                        <i class="fas fa-envelope"></i>
-                        Contact Teacher
-                    </button>
-                    <button class="btn btn-outline">
-                        <i class="fas fa-calendar"></i>
-                        Schedule Meeting
-                    </button>
-                    <button class="btn btn-outline">
-                        <i class="fas fa-question-circle"></i>
-                        Help Center
-                    </button>
-                </div>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                Connect an existing student account to your parent profile.
+            </p>
+
+            <div class="badge badge-mid w-full mb-2"
+                style="background: #F9FAFB; border: 1px solid var(--border-color); color: var(--text-primary); padding: 1rem; display: flex; gap: 0.5rem; text-align: left; font-weight: 400;">
+                <i class="fas fa-info-circle" style="color: var(--text-secondary); margin-top: 2px;"></i>
+                <span style="font-size: 0.85rem; line-height: 1.4;">The student must already be registered. We will send
+                    a notification to their teacher for verification.</span>
             </div>
+
+            <form>
+                <div class="form-group">
+                    <label>Student Email Address</label>
+                    <input type="email" placeholder="student@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Student Nickname (Optional)</label>
+                    <input type="text" placeholder="e.g. Alex">
+                </div>
+                <div class="form-group">
+                    <label>Your Relationship</label>
+                    <select>
+                        <option>Father</option>
+                        <option>Mother</option>
+                        <option>Guardian</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="flex justify-between mt-3">
+                    <button type="button" onclick="closeLinkModal()" class="btn btn-outline">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="alert('Request sent!')"><i
+                            class="fas fa-link"></i> Link Account</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <script>
-        function toggleMenu() {
-            document.getElementById('navbarLinks').classList.toggle('active');
+        let currentParent = null;
+        let dashboardData = null;
+        let accuracyChart = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userJson = sessionStorage.getItem('user');
+            const parentJson = sessionStorage.getItem('parentProfile');
+            const token = sessionStorage.getItem('authToken');
+
+            if (!userJson || !token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = JSON.parse(userJson);
+            currentParent = parentJson ? JSON.parse(parentJson) : null;
+
+            document.getElementById('navUserName').innerText = user.name;
+            document.getElementById('setting-name').value = user.name;
+            document.getElementById('setting-email').value = user.email;
+
+            fetchDashboardData();
+        });
+
+        async function fetchDashboardData() {
+            if (!currentParent) return;
+
+            const token = sessionStorage.getItem('authToken');
+            try {
+                const response = await fetch(`http://localhost:8080/api/v1/parents/dashboard?parentProfileId=${currentParent.id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    dashboardData = await response.json();
+                    renderChildSelectors();
+                    renderChildrenGrid();
+
+                    // Default to first child if available
+                    if (dashboardData.students && dashboardData.students.length > 0) {
+                        const firstChildId = dashboardData.students[0].studentId;
+                        document.getElementById('childSelector').value = firstChildId;
+                        document.getElementById('reportChildSelector').value = firstChildId;
+                        updateDashboard(firstChildId);
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching dashboard data:", error);
+            }
+        }
+
+        function renderChildSelectors() {
+            const selectors = [document.getElementById('childSelector'), document.getElementById('reportChildSelector')];
+            selectors.forEach(select => {
+                if (!select) return;
+                select.innerHTML = '<option value="">Select Child...</option>';
+                dashboardData.students.forEach(student => {
+                    const option = document.createElement('option');
+                    option.value = student.studentId;
+                    option.textContent = student.nickname || student.name;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function renderChildrenGrid() {
+            const grid = document.getElementById('childrenGrid');
+            if (!grid) return;
+
+            grid.innerHTML = dashboardData.students.map(student => `
+                <div class="card flex flex-col items-center text-center">
+                    <div style="width: 80px; height: 80px; background: #f3f4f6; border-radius: 50%; margin-bottom: 1rem; display: flex; items-center justify-center;">
+                        <i class="fas fa-user-graduate fa-3x" style="color: #ccc; margin: auto;"></i>
+                    </div>
+                    <h3 style="margin-bottom: 0.25rem;">${student.name}</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 1rem;">${student.age} years old • Level: ${student.dyslexiaLevel}</p>
+                    <div class="badge badge-low mb-2">${student.currentStatus}</div>
+                    <button class="btn btn-outline btn-full" onclick="updateDashboard('${student.studentId}'); showSection('overview', document.querySelector('.nav-item'))">
+                        View Progress
+                    </button>
+                    <button class="btn btn-link mt-1" onclick="loadReport('${student.studentId}'); showSection('reports', document.querySelectorAll('.nav-item')[2])">
+                        AI Detailed Report
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function updateDashboard(studentId) {
+            if (!studentId || !dashboardData) return;
+            const student = dashboardData.students.find(s => s.studentId === studentId);
+            if (!student) return;
+
+            // Update stats
+            document.getElementById('stat-lessons').innerText = student.pendingActivities === 0 ? "All Done" : student.pendingActivities;
+            document.getElementById('stat-weeks').innerText = student.learningWeeks;
+            document.getElementById('stat-streak').innerText = student.consecutiveLearningDays + " Days";
+            document.getElementById('stat-status').innerText = student.currentStatus;
+
+            const statusBadge = document.getElementById('stat-status-badge');
+            if (student.currentStatus === 'AT_RISK' || student.currentStatus === 'RED_FLAG') {
+                statusBadge.className = 'badge badge-high';
+            } else if (student.currentStatus === 'NEEDS_PRACTICE') {
+                statusBadge.className = 'badge badge-mid';
+            } else {
+                statusBadge.className = 'badge badge-low';
+            }
+
+            // Sync selectors
+            document.getElementById('childSelector').value = studentId;
+            document.getElementById('reportChildSelector').value = studentId;
+
+            loadActivities(studentId);
+            generateHomeHelp(student);
+        }
+
+        async function loadActivities(studentId) {
+            const token = sessionStorage.getItem('authToken');
+            try {
+                const response = await fetch(`http://localhost:8080/api/v1/parents/students/${studentId}/activities`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const activities = await response.json();
+                    const list = document.getElementById('activity-list');
+                    if (activities.length === 0) {
+                        list.innerHTML = '<p style="color: var(--text-secondary);">No recent activity found.</p>';
+                    } else {
+                        list.innerHTML = activities.slice(0, 5).map(act => `
+                            <div class="flex gap-2 items-start">
+                                <div style="width: 10px; height: 10px; background: ${act.status === 'COMPLETED' ? 'black' : '#ddd'}; border-radius: 50%; margin-top: 6px;"></div>
+                                <div>
+                                    <div style="font-weight: 500;">${act.activityTitle}</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                        ${new Date(act.assignedDate).toLocaleDateString()} • ${act.status}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function generateHomeHelp(student) {
+            const container = document.getElementById('home-help-content');
+            let tips = [
+                '<strong>Read together:</strong> 15-20 mins daily. Let them choose the book.',
+                '<strong>Audio books:</strong> Great for listening comprehension during downtime.',
+                '<strong>Celebrate wins:</strong> Praise specific improvements in reading speed.'
+            ];
+
+            if (student.currentStatus === 'AT_RISK') {
+                tips.unshift('<strong>Extra Support:</strong> Focus on phonemic awareness games this week.');
+            }
+
+            container.innerHTML = `<ul style="padding-left: 1.2rem; margin-top: 1rem; line-height: 1.6;">
+                ${tips.map(t => `<li class="mb-1">${t}</li>`).join('')}
+            </ul>`;
+        }
+
+        async function loadReport(studentId) {
+            if (!studentId) return;
+            const token = sessionStorage.getItem('authToken');
+
+            // Load Trends for Chart
+            try {
+                const response = await fetch(`http://localhost:8080/api/v1/parents/students/${studentId}/progress`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const trends = await response.json();
+                    renderChart(trends);
+                    generateAiInsights(trends);
+                }
+            } catch (e) { console.error(e); }
+
+            // Load Feedback History
+            try {
+                const response = await fetch(`http://localhost:8080/api/v1/parents/students/${studentId}/feedback-history`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const history = await response.json();
+                    const list = document.getElementById('feedback-history-list');
+                    list.innerHTML = history.map(h => `
+                        <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                            <div class="flex justify-between mb-1">
+                                <span style="font-weight: 500;">${new Date(h.submittedAt).toLocaleDateString()}</span>
+                                <span class="badge badge-low">Phonetic Focus</span>
+                            </div>
+                            <p style="font-size: 0.85rem; margin: 0;">${h.parentComments || "No specific comments."}</p>
+                        </div>
+                    `).join('') || '<p style="padding: 1rem; color: var(--text-secondary);">No history yet.</p>';
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function renderChart(trends) {
+            const ctx = document.getElementById('accuracyChart').getContext('2d');
+            if (accuracyChart) accuracyChart.destroy();
+
+            const labels = trends.map(t => `Week ${t.weekNumber}`).reverse();
+            const data = trends.map(t => t.averageAccuracy * 100).reverse();
+
+            accuracyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Average Accuracy',
+                        data: data,
+                        borderColor: 'black',
+                        backgroundColor: 'rgba(0,0,0,0.05)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: false, max: 100 }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function generateAiInsights(trends) {
+            const container = document.getElementById('ai-insights-content');
+            if (trends.length === 0) {
+                container.innerHTML = '<p>Insufficient data to generate AI insights. Complete more activities!</p>';
+                return;
+            }
+
+            const latest = trends[0];
+            const prev = trends[1];
+            let improvement = prev ? (latest.averageAccuracy - prev.averageAccuracy) * 100 : 0;
+
+            container.innerHTML = `
+                <div class="flex flex-col gap-2">
+                    <p><strong>Status:</strong> ${latest.aiStatus}</p>
+                    <p><strong>Trend:</strong> ${improvement >= 0 ? 'Improving' : 'Declining'} by ${Math.abs(improvement).toFixed(1)}%</p>
+                    <div class="badge badge-mid w-full mt-1" style="height: auto; padding: 1rem; text-align: left; font-weight: 400;">
+                        ${latest.aiFeedback || "Student is showing consistent progress in phonetic matching. Suggest increasing difficulty next week."}
+                    </div>
+                </div>
+            `;
+        }
+
+        function showSection(sectionId, navElement) {
+            // Update UI
+            document.querySelectorAll('.dashboard-section').forEach(s => s.style.display = 'none');
+            document.getElementById(`section-${sectionId}`).style.display = 'block';
+
+            // Update Nav
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            navElement.classList.add('active');
+
+            if (sectionId === 'reports') {
+                const childId = document.getElementById('reportChildSelector').value;
+                if (childId) loadReport(childId);
+            }
         }
 
         function downloadReport() {
-            alert('Downloading weekly progress report as PDF...');
-            // In production, this would generate and download a PDF report
+            const childId = document.getElementById('reportChildSelector').value;
+            if (!childId) {
+                alert("Please select a child first.");
+                return;
+            }
+            window.location.href = `http://localhost:8080/api/reports/download/summary/${childId}`;
+        }
+
+        function openLinkModal() {
+            document.getElementById('linkStudentModal').classList.add('active');
+        }
+        function closeLinkModal() {
+            document.getElementById('linkStudentModal').classList.remove('active');
         }
     </script>
 </body>

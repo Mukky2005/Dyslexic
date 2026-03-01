@@ -1,0 +1,222 @@
+/* Speech Service Styles */
+
+/* Pulse animation for recording indicator */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.7;
+        transform: scale(1.1);
+    }
+}
+
+/* STT Microphone Button */
+.stt-mic-button {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--accent-primary, #4A90E2);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.stt-mic-button:hover {
+    background: var(--accent-secondary, #50C878);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.stt-mic-button:active {
+    transform: translateY(-50%) scale(0.95);
+}
+
+.stt-mic-button.listening {
+    background: #E53935;
+    animation: pulse 1.5s infinite;
+}
+
+/* TTS Speaker Icon */
+.tts-icon {
+    margin-left: 8px;
+    color: var(--accent-primary, #4A90E2);
+    font-size: 0.9em;
+    transition: color 0.3s ease;
+}
+
+.tts-icon:hover {
+    color: var(--accent-secondary, #50C878);
+}
+
+/* Speech Control Bar */
+.speech-controls {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    background: white;
+    border-radius: var(--radius-lg, 12px);
+    padding: var(--spacing-md, 16px);
+    box-shadow: var(--shadow-lg, 0 8px 24px rgba(0,0,0,0.15));
+    display: flex;
+    gap: var(--spacing-sm, 8px);
+    z-index: 1000;
+}
+
+.speech-control-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-primary, #4A90E2);
+    background: white;
+    color: var(--accent-primary, #4A90E2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    font-size: 20px;
+}
+
+.speech-control-btn:hover {
+    background: var(--accent-primary, #4A90E2);
+    color: white;
+    transform: scale(1.1);
+}
+
+.speech-control-btn.active {
+    background: var(--accent-primary, #4A90E2);
+    color: white;
+}
+
+.speech-control-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Speech Feedback Toast */
+.speech-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    border-radius: var(--radius-md, 8px);
+    padding: var(--spacing-md, 16px);
+    box-shadow: var(--shadow-md, 0 4px 12px rgba(0,0,0,0.1));
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm, 8px);
+    z-index: 1001;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.speech-toast.listening {
+    border-left: 4px solid #E53935;
+}
+
+.speech-toast.speaking {
+    border-left: 4px solid #4A90E2;
+}
+
+.speech-toast.success {
+    border-left: 4px solid #50C878;
+}
+
+.speech-toast .icon {
+    font-size: 24px;
+}
+
+.speech-toast.listening .icon {
+    color: #E53935;
+}
+
+.speech-toast.speaking .icon {
+    color: #4A90E2;
+}
+
+.speech-toast.success .icon {
+    color: #50C878;
+}
+
+/* Input wrapper for STT */
+.stt-input-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+.stt-input-wrapper input,
+.stt-input-wrapper textarea {
+    padding-right: 50px !important;
+}
+
+/* Accessibility - High Contrast Mode */
+@media (prefers-contrast: high) {
+    .stt-mic-button {
+        border: 2px solid currentColor;
+    }
+    
+    .speech-control-btn {
+        border-width: 3px;
+    }
+}
+
+/* Accessibility - Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .stt-mic-button,
+    .speech-control-btn,
+    .tts-icon {
+        transition: none;
+    }
+    
+    .stt-mic-button.listening {
+        animation: none;
+    }
+    
+    @keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+    }
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .speech-controls {
+        bottom: 70px;
+        right: 10px;
+        padding: var(--spacing-sm, 8px);
+    }
+    
+    .speech-control-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    
+    .speech-toast {
+        right: 10px;
+        left: 10px;
+        max-width: calc(100% - 20px);
+    }
+}
